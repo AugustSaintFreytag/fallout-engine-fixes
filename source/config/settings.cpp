@@ -1,0 +1,80 @@
+#include "config/settings.h"
+
+#include "config/stewie_hotkeys.h"
+
+#include <Windows.h>
+
+namespace sef::config {
+
+	namespace {
+
+		// Thread: Main
+		Settings g_settings;
+
+		bool ReadBool(const char* iniPath, const char* section, const char* key, bool fallbackValue) {
+			return GetPrivateProfileIntA(section, key, static_cast<INT>(fallbackValue), iniPath) != 0;
+		}
+
+		void LoadStatsMenu(const char* iniPath, StatsMenuSettings& statsMenu) {
+			const char* section = "Stats Menu";
+
+			statsMenu.separateKnobIndices = ReadBool(iniPath, section, "bSeparateKnobIndices", statsMenu.separateKnobIndices);
+			statsMenu.muteHoverSoundOnKnobTurn = ReadBool(iniPath, section, "bMuteHoverSoundOnKnobTurn", statsMenu.muteHoverSoundOnKnobTurn);
+			statsMenu.syncKnobIndexOnSubpageKey = ReadBool(iniPath, section, "bSyncKnobIndexOnSubpageKey", statsMenu.syncKnobIndexOnSubpageKey);
+		}
+
+		void LoadRadio(const char* iniPath, const std::string& pluginsDirectory, RadioSettings& radio) {
+			const char* section = "Radio";
+
+			radio.nextRadioStationKey = ReadStewieHotkey(pluginsDirectory, "iNextRadioStationKey");
+			radio.previousRadioStationKey = ReadStewieHotkey(pluginsDirectory, "iPrevRadioStationKey");
+			radio.radioOffKey = GetPrivateProfileIntA(section, "iRadioOffKey", radio.radioOffKey, iniPath);
+			radio.radioCycleIncludesOff = ReadBool(iniPath, section, "bRadioCycleIncludesOff", radio.radioCycleIncludesOff);
+		}
+
+		void LoadPower(const char* iniPath, PowerSettings& power) {
+			const char* section = "Power";
+
+			power.keepSystemAwake = ReadBool(iniPath, section, "bKeepSystemAwake", power.keepSystemAwake);
+		}
+
+		void LoadRenderer(const char* iniPath, RendererSettings& renderer) {
+			const char* section = "Renderer";
+
+			renderer.fixVideoDeviceRecovery = ReadBool(iniPath, section, "bFixVideoDeviceRecovery", renderer.fixVideoDeviceRecovery);
+		}
+
+		void LoadCompanions(const char* iniPath, CompanionSettings& companions) {
+			const char* section = "Companions";
+
+			companions.skipUnchangedEquipmentReset = ReadBool(iniPath, section, "bSkipUnchangedEquipmentReset", companions.skipUnchangedEquipmentReset);
+		}
+
+		void LoadRecipeMenu(const char* iniPath, RecipeMenuSettings& recipeMenu) {
+			const char* section = "Recipe Menu";
+
+			recipeMenu.updateIconsBeforeDraw = ReadBool(iniPath, section, "bUpdateIconsBeforeDraw", recipeMenu.updateIconsBeforeDraw);
+		}
+
+	}
+
+	// Loads config from path, keeping default settings for missing keys.
+	//
+	// Thread: Main
+	void Load(const std::string& iniPath) {
+		const std::string pluginsDirectory = iniPath.substr(0, iniPath.find_last_of('\\') + 1);
+
+		LoadStatsMenu(iniPath.c_str(), g_settings.statsMenu);
+		LoadRadio(iniPath.c_str(), pluginsDirectory, g_settings.radio);
+		LoadPower(iniPath.c_str(), g_settings.power);
+		LoadRenderer(iniPath.c_str(), g_settings.renderer);
+		LoadCompanions(iniPath.c_str(), g_settings.companions);
+		LoadRecipeMenu(iniPath.c_str(), g_settings.recipeMenu);
+	}
+
+	// Thread: Any
+	const Settings& Get() {
+		return g_settings;
+	}
+
+}

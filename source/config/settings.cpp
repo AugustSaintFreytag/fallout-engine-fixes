@@ -28,7 +28,7 @@ namespace sef::config {
 
 			radio.nextRadioStationKey = ReadStewieHotkey(pluginsDirectory, "iNextRadioStationKey");
 			radio.previousRadioStationKey = ReadStewieHotkey(pluginsDirectory, "iPrevRadioStationKey");
-			radio.radioOffKey = GetPrivateProfileIntA(section, "iRadioOffKey", radio.radioOffKey, iniPath);
+			radio.radioToggleKey = GetPrivateProfileIntA(section, "iRadioToggleKey", radio.radioToggleKey, iniPath);
 			radio.radioCycleIncludesOff = ReadBool(iniPath, section, "bRadioCycleIncludesOff", radio.radioCycleIncludesOff);
 		}
 

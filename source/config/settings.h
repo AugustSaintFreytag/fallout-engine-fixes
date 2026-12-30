@@ -26,8 +26,8 @@ namespace sef::config {
 		// Hotkey to select previous Pip-Boy radio station. Read from Stewie Tweaks, 0 = no hotkey
 		int previousRadioStationKey = 0;
 
-		// Hotkey to turn Pip-Boy radio off. 0 = no hotkey
-		int radioOffKey = 0;
+		// Hotkey to toggle Pip-Boy radio off, or back on to last radio station. 0 = no hotkey
+		int radioToggleKey = 0;
 
 		// Includes "off" in radio station cycle, between last and first station. 0 = stations only
 		bool radioCycleIncludesOff = true;

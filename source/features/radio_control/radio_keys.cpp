@@ -19,6 +19,11 @@ namespace sef::radio_control {
 		// Thread: Main
 		std::uintptr_t g_previousPlayerUpdateCall = 0;
 
+		// Last radio station that was on, null before first radio station.
+		//
+		// Thread: Main
+		void* g_lastRadioStation = nullptr;
+
 		// Turns the Pip-Boy radio off. Returns false if radio was off already.
 		//
 		// Thread: Main
@@ -86,6 +91,32 @@ namespace sef::radio_control {
 			return true;
 		}
 
+		// Toggles the Pip-Boy radio off, or back on to the last radio station.
+		// Returns false if radio did not change.
+		//
+		// Thread: Main
+		bool ToggleRadio() {
+			if (engine::IsRadioOn()) {
+				return TurnRadioOff();
+			}
+
+			const std::vector<void*> stations = engine::GetSortedNearbyRadioStations();
+
+			if (stations.empty()) {
+				return false;
+			}
+
+			// If last radio station is out of range or unknown, turn on first radio station.
+			if (std::find(stations.begin(), stations.end(), g_lastRadioStation) == stations.end()) {
+				engine::SetRadioStation(stations.front());
+				return true;
+			}
+
+			engine::SetRadioStation(g_lastRadioStation);
+
+			return true;
+		}
+
 		// Handles radio hotkeys.
 		//
 		// Thread: Main
@@ -107,6 +138,13 @@ namespace sef::radio_control {
 
 			if (!interfaceManager) {
 				return;
+			}
+
+			// If radio is on, note current station for later switching.
+			if (engine::IsRadioOn()) {
+				if (void* currentStation = engine::GetCurrentRadioStation()) {
+					g_lastRadioStation = currentStation;
+				}
 			}
 
 			const config::RadioSettings& settings = config::Get().radio;
@@ -134,8 +172,8 @@ namespace sef::radio_control {
 			else if (wasPreviousPressed) {
 				hasChanged = CycleRadioStations(-1);
 			}
-			else if (engine::WasKeyPressed(settings.radioOffKey)) {
-				hasChanged = TurnRadioOff();
+			else if (engine::WasKeyPressed(settings.radioToggleKey)) {
+				hasChanged = ToggleRadio();
 			}
 
 			void* audio = mem::Global<void*>(kAudioAddress);
@@ -162,7 +200,7 @@ namespace sef::radio_control {
 
 	}
 
-	// Installs radio hotkey hook for next station, previous station, and radio off.
+	// Installs radio hotkey hook for next station, previous station, and radio toggle.
 	// Returns false if radio hotkey hook could not be installed.
 	//
 	// Thread: Main
@@ -170,7 +208,7 @@ namespace sef::radio_control {
 		constexpr std::uintptr_t kPlayerUpdateCallAddress = 0x940C78;
 
 		const config::RadioSettings& settings = config::Get().radio;
-		const bool hasAnyKey = settings.nextRadioStationKey > 0 || settings.previousRadioStationKey > 0 || settings.radioOffKey > 0;
+		const bool hasAnyKey = settings.nextRadioStationKey > 0 || settings.previousRadioStationKey > 0 || settings.radioToggleKey > 0;
 
 		if (!hasAnyKey) {
 			MLOG("Radio Keys: Disabled.");
@@ -184,7 +222,7 @@ namespace sef::radio_control {
 			return false;
 		}
 
-		MLOG("Radio Keys: Hook installed, Wrapped call target %08X, next %d, previous %d, off %d, cycle includes off %d", static_cast<unsigned int>(g_previousPlayerUpdateCall), settings.nextRadioStationKey, settings.previousRadioStationKey, settings.radioOffKey, settings.radioCycleIncludesOff);
+		MLOG("Radio Keys: Hook installed, Wrapped call target %08X, next %d, previous %d, toggle %d, cycle includes off %d", static_cast<unsigned int>(g_previousPlayerUpdateCall), settings.nextRadioStationKey, settings.previousRadioStationKey, settings.radioToggleKey, settings.radioCycleIncludesOff);
 		return true;
 	}
 

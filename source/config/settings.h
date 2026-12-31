@@ -54,6 +54,15 @@ namespace sef::config {
 		// Skip equipment reset of companion (creatures only) after trade, if weapon and ammo are unchanged. 0 = vanilla
 		// Fixes unwanted movement after exchanging items (e.g. Mr. Handy rotating their arms back and forth).
 		bool skipUnchangedEquipmentReset = true;
+
+		// Command teammates from distance by pointing and interacting. 0 = vanilla
+		bool enableTeammateControl = true;
+
+		// Maximum distance to point at teammate or ground, in game units (70 units are about 1 meter).
+		float teammateCommandDistance = 2100.0f;
+
+		// Duration of teammate selection, in seconds.
+		float teammateSelectionDuration = 8.0f;
 	};
 
 	// Recipe Menu

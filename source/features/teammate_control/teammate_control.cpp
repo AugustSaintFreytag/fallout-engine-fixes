@@ -11,6 +11,7 @@
 #include "features/teammate_control/teammate_command_events.h"
 #include "features/teammate_control/teammate_commands.h"
 #include "features/teammate_control/teammate_prompt.h"
+#include "features/teammate_control/teammate_roaming.h"
 #include "features/teammate_control/teammate_selection.h"
 #include "features/teammate_control/teammate_waiting.h"
 #include "utils/log.h"
@@ -57,10 +58,10 @@ namespace sef::teammate_control {
 		// Handles a teammate use key press events for the given teammate and properties.
 		//
 		// Thread: Main
-		void HandleUseKey(void* aimedTeammate, const engine::Vector3* walkablePosition) {
+		void HandleUseKey(void* aimedTeammate, const engine::Vector3* walkablePosition, bool canRoam) {
 			constexpr int kUseControl = 5;
 
-			if (!aimedTeammate && !walkablePosition) {
+			if (!aimedTeammate && !walkablePosition && !canRoam) {
 				return;
 			}
 
@@ -70,12 +71,23 @@ namespace sef::teammate_control {
 
 			void* selectedTeammate = GetSelectedTeammate();
 
-			// If not aiming at a teammate, assume ground and try sending to position.
-			if (!aimedTeammate) {
-				if (selectedTeammate) {
-					SendTeammateToPosition(selectedTeammate, *walkablePosition);
-					SelectTeammate(selectedTeammate);
-				}
+			// If selection expired since aim check, there is no teammate left to command.
+			if (!selectedTeammate && (canRoam || walkablePosition)) {
+				return;
+			}
+
+			// If aiming at feet of selected teammate, let teammate roam.
+			if (canRoam) {
+				RoamTeammate(selectedTeammate);
+				SelectTeammate(selectedTeammate);
+
+				return;
+			}
+
+			// If there is a position to go to, send selected teammate.
+			if (walkablePosition) {
+				SendTeammateToPosition(selectedTeammate, *walkablePosition);
+				SelectTeammate(selectedTeammate);
 
 				return;
 			}
@@ -112,7 +124,12 @@ namespace sef::teammate_control {
 		// Prepares and sets action text for the currently viable teammate control action.
 		//
 		// Thread: Main
-		void PrepareTeammatePrompt(void* aimedTeammate, bool canSendTeammate) {
+		void PrepareTeammatePrompt(void* aimedTeammate, bool canSendTeammate, bool canRoam) {
+			if (canRoam) {
+				UpdateTeammatePrompt(GetSelectedTeammate(), "Roam");
+				return;
+			}
+
 			if (canSendTeammate) {
 				UpdateTeammatePrompt(GetSelectedTeammate(), "Go Here");
 				return;
@@ -193,19 +210,35 @@ namespace sef::teammate_control {
 			HandleDismissKey();
 		}
 
-		void* aimedTeammate = nullptr;
+		void* targetTeammate = nullptr;
 		engine::Vector3 walkablePosition = {};
+
 		bool canSendTeammate = false;
+		bool canRoam = false;
 
 		if (canUseKeyCommand) {
-			aimedTeammate = engine::FindAimedTeammate(settings.teammateCommandDistance);
-
+			targetTeammate = engine::FindAimedTeammate(settings.teammateCommandDistance);
 			void* selectedTeammate = GetSelectedTeammate();
 
-			// If a teammate is selected and aim target is not a teammate, try to send to ground position.
-			if (!aimedTeammate && selectedTeammate && engine::CanCommandTeammate(selectedTeammate)) {
+			// If a teammate is selected and aim target is not another teammate, try lower section of teammate, then ground.
+			if (selectedTeammate && (!targetTeammate || targetTeammate == selectedTeammate) && engine::CanCommandTeammate(selectedTeammate)) {
 				engine::Vector3 aimedPosition = {};
-				canSendTeammate = engine::FindAimedPosition(settings.teammateCommandDistance, aimedPosition) && engine::FindWalkablePosition(aimedPosition, walkablePosition);
+				bool isAimingAtFeet = false;
+
+				if (targetTeammate) {
+					isAimingAtFeet = engine::IsAimingAtFeet(selectedTeammate, nullptr);
+					aimedPosition = mem::Field<engine::Vector3>(selectedTeammate, engine::kPositionOffset);
+					canSendTeammate = isAimingAtFeet;
+				}
+				else if (engine::FindAimedPosition(settings.teammateCommandDistance, aimedPosition)) {
+					isAimingAtFeet = engine::IsAimingAtFeet(selectedTeammate, &aimedPosition);
+					canSendTeammate = true;
+				}
+
+				canRoam = isAimingAtFeet && !IsTeammateRoaming(selectedTeammate);
+
+				// If teammate already roams, feet count as ground, sending teammate to wait where they stand.
+				canSendTeammate = canSendTeammate && !canRoam && engine::FindWalkablePosition(aimedPosition, walkablePosition);
 			}
 		}
 
@@ -216,10 +249,10 @@ namespace sef::teammate_control {
 				usablePosition = &walkablePosition;
 			}
 
-			HandleUseKey(aimedTeammate, usablePosition);
+			HandleUseKey(targetTeammate, usablePosition, canRoam);
 		}
 
-		PrepareTeammatePrompt(aimedTeammate, canSendTeammate);
+		PrepareTeammatePrompt(targetTeammate, canSendTeammate, canRoam);
 	}
 
 }

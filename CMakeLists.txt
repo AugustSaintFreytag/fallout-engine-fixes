@@ -48,6 +48,7 @@ add_library(SaintsEngineFixes SHARED
 	source/features/teammate_control/teammate_commands.cpp
 	source/features/teammate_control/teammate_control.cpp
 	source/features/teammate_control/teammate_prompt.cpp
+	source/features/teammate_control/teammate_roaming.cpp
 	source/features/teammate_control/teammate_selection.cpp
 	source/features/teammate_control/teammate_waiting.cpp
 

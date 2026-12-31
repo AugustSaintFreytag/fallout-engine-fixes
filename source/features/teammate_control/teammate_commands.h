@@ -9,11 +9,14 @@ namespace sef::teammate_control {
 		Wait = 1,
 		Go = 2,
 		Attack = 3,
+		Roam = 4,
 	};
 
 	void ToggleTeammateWaiting(void* teammate);
 
 	void SendTeammateToPosition(void* teammate, const engine::Vector3& position);
+
+	void RoamTeammate(void* teammate);
 
 	void UpdateControlledTeammate(bool isGameLoading);
 

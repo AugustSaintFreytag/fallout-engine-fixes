@@ -12,6 +12,7 @@
 #include "features/stats_menu_sounds/knob_hooks.h"
 #include "features/system_keep_awake/system_keep_awake.h"
 #include "features/teammate_control/teammate_control.h"
+#include "features/teammate_control/teammate_roaming.h"
 #include "features/video_device_recovery/video_device_recovery.h"
 #include "utils/log.h"
 
@@ -19,8 +20,6 @@
 #include <string>
 
 namespace {
-
-	// Config
 
 	constexpr const char* kPluginName = "SaintsEngineFixes";
 	constexpr std::uint32_t kPluginVersion = 1;
@@ -82,7 +81,7 @@ extern "C" {
 			MLOG("Error: Could not install Cache Size Tracking.");
 		}
 
-		const auto* scriptInterface = static_cast<const NVSEScriptInterface*>(nvse->QueryInterface(kInterface_Script));
+		static const auto* scriptInterface = static_cast<const NVSEScriptInterface*>(nvse->QueryInterface(kInterface_Script));
 
 		if (!sef::recipe_menu_icons::InstallRecipeMenuIconsFeature(scriptInterface)) {
 			MLOG("Error: Could not install Recipe Menu Icons.");
@@ -94,12 +93,18 @@ extern "C" {
 			MLOG("Error: Could not register event of Teammate Control.");
 		}
 
-		// xNVSE silently ignores a second listener, so all fixes share one message listener.
+		// Make xNVSE ignore second listener to let all features share one listener.
+
 		auto* messaging = static_cast<NVSEMessagingInterface*>(nvse->QueryInterface(kInterface_Messaging));
 		const auto handleMessage = [](NVSEMessagingInterface::Message* message) {
 			// If all plugins are loaded, install Radio Keys on top of call replaced by Stewie Tweaks.
 			if (message->type == NVSEMessagingInterface::kMessage_PostPostLoad && !sef::radio_control::InstallRadioControlFeature()) {
 				MLOG("Error: Could not install Radio Keys.");
+			}
+
+			// Script commands and forms are only available once game data is loaded.
+			if (message->type == NVSEMessagingInterface::kMessage_DeferredInit && !sef::teammate_control::PrepareRoamingScripts(scriptInterface)) {
+				MLOG("Error: Could not compile roaming scripts of Teammate Control.");
 			}
 
 			sef::system_keep_awake::HandleMainLoopMessage(message);

@@ -2,6 +2,7 @@
 
 #include "config/settings.h"
 #include "engine/addresses.h"
+#include "engine/types.h"
 #include "utils/log.h"
 #include "utils/memory.h"
 
@@ -34,8 +35,6 @@ namespace sef::video_device_recovery {
 		//
 		// Thread: Main
 		bool __fastcall BeginRecoveryFrame(void* renderer) {
-			using BeginOffScreenFrameFunction = bool(__thiscall*)(void* renderer);
-
 			constexpr std::uint32_t kOutsideFrame = 0;
 
 			// Last logged reset result.
@@ -53,7 +52,7 @@ namespace sef::video_device_recovery {
 
 			g_resetResult = S_FALSE;
 
-			const bool hasBegun = reinterpret_cast<BeginOffScreenFrameFunction>(engine::kBeginOffScreenFrameAddress)(renderer);
+			const bool hasBegun = reinterpret_cast<engine::BeginOffScreenFrameFunction>(engine::kBeginOffScreenFrameAddress)(renderer);
 
 			// If device is not ready for reset, leave recovery to next retry.
 			if (deviceStatus != D3DERR_DEVICENOTRESET) {

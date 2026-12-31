@@ -3,6 +3,7 @@
 #include "engine/addresses.h"
 #include "engine/crosshair.h"
 #include "engine/tiles.h"
+#include "engine/types.h"
 #include "utils/memory.h"
 
 #include <cstdint>
@@ -13,7 +14,6 @@ namespace sef::teammate_control {
 	//
 	// Thread: Main
 	void UpdateTeammatePrompt(void* teammate, const char* actionText) {
-		using UpdatePromptFunction = bool(__cdecl*)(void* reference, bool isTelekinesis, bool allowSameReference);
 		constexpr std::uint32_t kVisibleTrait = 0xFA3;
 
 		static void* previousTeammate = nullptr;
@@ -43,7 +43,7 @@ namespace sef::teammate_control {
 		previousActionText = actionText;
 
 		// Allow same reference to prevent frame-wise redraw of prompt in HUD.
-		reinterpret_cast<UpdatePromptFunction>(engine::kUpdatePromptAddress)(teammate, false, true);
+		reinterpret_cast<engine::UpdatePromptFunction>(engine::kUpdatePromptAddress)(teammate, false, true);
 
 		if (teammate && actionTile) {
 			engine::SetTileString(actionTile, engine::kTraitString, actionText);

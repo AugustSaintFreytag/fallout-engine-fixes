@@ -2,6 +2,7 @@
 
 #include "engine/addresses.h"
 #include "engine/player.h"
+#include "engine/types.h"
 #include "utils/memory.h"
 
 #include <cstddef>
@@ -46,16 +47,12 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	bool CanCommandTeammate(void* teammate) {
-		using ShouldCompanionWheelOpenFunction = bool(__cdecl*)(void* teammate);
-
 		// Commands share conditions with companion wheel.
 		return reinterpret_cast<ShouldCompanionWheelOpenFunction>(kShouldCompanionWheelOpenAddress)(teammate);
 	}
 
 	// Thread: Main, AI
 	bool IsTeammateWaiting(void* teammate) {
-		using GetScriptVariableFunction = double(__thiscall*)(void* actor, const char* variableName);
-
 		// Engine returns -1 when teammate does not have a "Waiting" state variable, assume both 0 and -1 mean "is waiting".
 		return reinterpret_cast<GetScriptVariableFunction>(kGetScriptVariableAddress)(teammate, "Waiting") > 0.0;
 	}
@@ -65,11 +62,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	bool SetTeammateWaitPosition(void* teammate, const Vector3& position) {
-		using GetCurrentPackageFunction = void*(__thiscall*)(void* process);
-		using GetWorldspaceFunction = void*(__thiscall*)(void* reference);
-		using SetPackageStartLocationFunction = void(__thiscall*)(void* reference, void* worldspace, void* cell, const Vector3* position, float angle);
-
-		using GetPackageDataFunction = void*(__thiscall*)(void* process);
 		constexpr std::uint32_t kInitialGuardState = 0;
 
 		constexpr std::uint8_t kFollowPackageType = 1;
@@ -119,9 +111,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	void RunTeammateTopic(void* teammate, const char* topicEditorId) {
-		using FindFormFunction = void*(__cdecl*)(const char* editorId);
-		using WheelTopicFunction = void(__thiscall*)(void* companionWheelMenu, void* topic);
-
 		constexpr std::uint8_t kTopicType = 0x45;
 
 		constexpr std::size_t kCompanionWheelMenuSize = 0x100;

@@ -4,6 +4,7 @@
 #include "engine/addresses.h"
 #include "engine/input.h"
 #include "engine/radio.h"
+#include "engine/types.h"
 #include "utils/log.h"
 #include "utils/memory.h"
 
@@ -124,9 +125,6 @@ namespace sef::radio_control {
 		//
 		// Thread: Main
 		void HandleRadioKeys() {
-			using CreateSoundFunction = void(__thiscall*)(void* audio, void* sound, const char* soundName, std::uint32_t flags);
-			using PlaySoundFunction = void(__thiscall*)(void* sound, std::uint32_t unused);
-
 			constexpr std::uint32_t kGameMode = 1;
 
 			constexpr std::uint32_t kSystemSound2DFlags = 0x100 | 0x20 | 0x1;
@@ -182,18 +180,16 @@ namespace sef::radio_control {
 
 			std::uint32_t sound[3] = {};
 
-			reinterpret_cast<CreateSoundFunction>(engine::kCreateSoundAddress)(audio, sound, kStepSoundEditorId, kSystemSound2DFlags);
-			reinterpret_cast<PlaySoundFunction>(engine::kPlaySoundAddress)(sound, 0);
+			reinterpret_cast<engine::CreateSoundFunction>(engine::kCreateSoundAddress)(audio, sound, kStepSoundEditorId, kSystemSound2DFlags);
+			reinterpret_cast<engine::PlaySoundFunction>(engine::kPlaySoundAddress)(sound, 0);
 		}
 
 		// Handles radio hotkeys before running wrapped player update.
 		//
 		// Thread: Main
 		void __fastcall PlayerUpdateHook(void* player, void* /*unusedEdx*/, float timeDelta) {
-			using PlayerUpdateFunction = void(__thiscall*)(void*, float);
-
 			HandleRadioKeys();
-			reinterpret_cast<PlayerUpdateFunction>(g_previousPlayerUpdateCall)(player, timeDelta);
+			reinterpret_cast<engine::PlayerUpdateFunction>(g_previousPlayerUpdateCall)(player, timeDelta);
 		}
 
 	}

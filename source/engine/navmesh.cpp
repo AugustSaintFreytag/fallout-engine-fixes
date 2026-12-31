@@ -2,6 +2,7 @@
 
 #include "engine/addresses.h"
 #include "engine/player.h"
+#include "engine/types.h"
 #include "utils/memory.h"
 
 #include <cstdint>
@@ -20,9 +21,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	bool FindWalkablePosition(const Vector3& position, Vector3& walkablePosition) {
-		using GetWorldspaceFunction = void*(__thiscall*)(void* reference);
-		using FindClosestPathingPointFunction = bool(__cdecl*)(void* worldspace, void* cell, const Vector3* position, Vector3* closestPosition);
-
 		void* player = GetPlayer();
 
 		if (!player) {

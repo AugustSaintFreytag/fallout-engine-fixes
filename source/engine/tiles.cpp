@@ -1,6 +1,7 @@
 #include "engine/tiles.h"
 
 #include "engine/addresses.h"
+#include "engine/types.h"
 #include "utils/memory.h"
 
 namespace sef::engine {
@@ -9,8 +10,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	float GetTileValue(void* tile, std::uint32_t trait) {
-		using GetValueFunction = float(__thiscall*)(void*, std::uint32_t);
-
 		return reinterpret_cast<GetValueFunction>(kGetValueAddress)(tile, trait);
 	}
 
@@ -18,8 +17,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	const char* GetTileString(void* tile, std::uint32_t trait) {
-		using GetStringFunction = const char*(__thiscall*)(void*, std::uint32_t);
-
 		return reinterpret_cast<GetStringFunction>(kGetStringAddress)(tile, trait);
 	}
 
@@ -27,8 +24,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	void SetTileString(void* tile, std::uint32_t trait, const char* value) {
-		using SetStringFunction = void(__thiscall*)(void*, std::uint32_t, const char*, bool clearActions);
-
 		reinterpret_cast<SetStringFunction>(kSetStringAddress)(tile, trait, value, true);
 	}
 
@@ -36,8 +31,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	void* GetTileMenu(void* tile) {
-		using GetMenuFunction = void*(__thiscall*)(void*);
-
 		return reinterpret_cast<GetMenuFunction>(kGetMenuAddress)(tile);
 	}
 
@@ -45,8 +38,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	void* FindTileByName(void* parentTile, const char* name) {
-		using GetChildByNameFunction = void*(__thiscall*)(void*, const char*);
-
 		return reinterpret_cast<GetChildByNameFunction>(kGetChildByNameAddress)(parentTile, name);
 	}
 

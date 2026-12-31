@@ -3,6 +3,7 @@
 #include "config/settings.h"
 #include "engine/addresses.h"
 #include "engine/equipment.h"
+#include "engine/types.h"
 #include "utils/log.h"
 #include "utils/memory.h"
 
@@ -36,8 +37,6 @@ namespace sef::companion_animation_reset {
 		//
 		// Thread: Main
 		void __fastcall ResetCreatureEquipment(void* baseForm, void* /*unusedEdx*/, void* creature, std::uint32_t equipArmor, std::uint32_t equipWeapon, std::uint32_t allowChanges) {
-			using InitDefaultWornFunction = void(__thiscall*)(void* baseForm, void* creature, std::uint32_t equipArmor, std::uint32_t equipWeapon, std::uint32_t allowChanges);
-
 			// If no equipment reset is needed, skip reset to keep creature animations from restarting.
 			if (!IsEquipmentResetNeeded(creature)) {
 				MLOG("Companion Animation Reset: Skipped.");
@@ -46,7 +45,7 @@ namespace sef::companion_animation_reset {
 			}
 
 			MLOG("Companion Animation Reset: Equipment changed.");
-			reinterpret_cast<InitDefaultWornFunction>(engine::kInitDefaultWornAddress)(baseForm, creature, equipArmor, equipWeapon, allowChanges);
+			reinterpret_cast<engine::InitDefaultWornFunction>(engine::kInitDefaultWornAddress)(baseForm, creature, equipArmor, equipWeapon, allowChanges);
 		}
 
 	}

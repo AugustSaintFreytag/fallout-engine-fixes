@@ -1,6 +1,7 @@
 #include "engine/forms.h"
 
 #include "engine/addresses.h"
+#include "engine/types.h"
 
 namespace sef::engine {
 
@@ -8,7 +9,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	void* FindFormById(std::uint32_t formId) {
-		using FindFormByIdFunction = void*(__cdecl*)(std::uint32_t formId);
 		void* form = reinterpret_cast<FindFormByIdFunction>(kFindFormByIdAddress)(formId);
 		
 		return form;

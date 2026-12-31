@@ -6,6 +6,7 @@
 #include "engine/addresses.h"
 #include "engine/player.h"
 #include "engine/tiles.h"
+#include "engine/types.h"
 #include "utils/log.h"
 #include "utils/memory.h"
 
@@ -162,9 +163,7 @@ namespace sef::recipe_menu_icons {
 		// Thread: Main
 		template <std::size_t callIndex>
 		void __fastcall RunInterfaceIdle(void* main) {
-			using InterfaceIdleFunction = void(__thiscall*)(void*);
-
-			reinterpret_cast<InterfaceIdleFunction>(g_previousInterfaceIdle[callIndex])(main);
+			reinterpret_cast<engine::InterfaceIdleFunction>(g_previousInterfaceIdle[callIndex])(main);
 
 			// Icons are updated between list rebuild in interface idle and frame draw.
 			UpdateRecipeMenuIcons();

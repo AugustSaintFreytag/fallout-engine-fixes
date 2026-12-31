@@ -2,6 +2,7 @@
 
 #include "engine/addresses.h"
 #include "engine/player.h"
+#include "engine/types.h"
 #include "utils/memory.h"
 
 #include <algorithm>
@@ -34,10 +35,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	std::vector<void*> GetSortedNearbyRadioStations() {
-		using GetNearbyStationsFunction = void(__cdecl*)(void* player, void* stationList, void* unused);
-		using ShouldHideStationFunction = bool(__cdecl*)(void* station);
-		using HeapFreeFunction = void*(__thiscall*)(void* heap, void* block);
-
 		// Station is either talking activator form or reference to talking activator form.
 		constexpr std::uint8_t kTalkingActivatorFormType = 0x16;
 
@@ -106,8 +103,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	void SetRadioOn(bool isOn) {
-		using SetRadioOnFunction = void(__cdecl*)(bool);
-
 		reinterpret_cast<SetRadioOnFunction>(kSetRadioOnAddress)(isOn);
 	}
 
@@ -115,8 +110,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	void SetRadioStation(void* station) {
-		using SetStationFunction = void(__cdecl*)(void* station, bool isOn);
-
 		// If radio is on, turn radio off first to stop playing dialogue line.
 		if (IsRadioOn()) {
 			SetRadioOn(false);

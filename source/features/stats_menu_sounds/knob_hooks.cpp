@@ -4,6 +4,7 @@
 #include "engine/addresses.h"
 #include "engine/sounds.h"
 #include "engine/tiles.h"
+#include "engine/types.h"
 #include "features/stats_menu_sounds/knob_indices.h"
 #include "utils/log.h"
 #include "utils/memory.h"
@@ -22,9 +23,7 @@ namespace sef::stats_menu_sounds {
 		//
 		// Thread: Main
 		void* __cdecl CreateStatsMenuHook() {
-			using CreateFunction = void*(__cdecl*)();
-
-			void* menuTile = reinterpret_cast<CreateFunction>(engine::kCreateAddress)();
+			void* menuTile = reinterpret_cast<engine::CreateFunction>(engine::kCreateAddress)();
 			ResetLastKnobIndices();
 
 			return menuTile;
@@ -34,16 +33,13 @@ namespace sef::stats_menu_sounds {
 		//
 		// Thread: Main
 		void __fastcall MoveStatusKnobHook(void* statsMenu, void* /*unusedEdx*/, void* tile, std::uint32_t* /*vanillaLastKnobIndex*/) {
-			using MoveKnobFunction = void(__thiscall*)(void*, void*, std::uint32_t*);
-
-			reinterpret_cast<MoveKnobFunction>(engine::kMoveKnobAddress)(statsMenu, tile, GetLastKnobIndexAddress(GetKnobGroup(tile)));
+			reinterpret_cast<engine::MoveKnobFunction>(engine::kMoveKnobAddress)(statsMenu, tile, GetLastKnobIndexAddress(GetKnobGroup(tile)));
 		}
 
 		// Plays tile hover sound unless Pip-Boy knob sound uses same sound file.
 		//
 		// Thread: Main
 		void __fastcall PlayHoverSoundHook(void* tile, void* /*unusedEdx*/, std::uint32_t soundTrait) {
-			using PlayTileSoundFunction = void(__thiscall*)(void*, std::uint32_t);
 			static bool hasLoggedKnobSoundFile = false;
 
 			if (!hasLoggedKnobSoundFile) {
@@ -67,7 +63,7 @@ namespace sef::stats_menu_sounds {
 				}
 			}
 
-			reinterpret_cast<PlayTileSoundFunction>(engine::kPlayTileSoundAddress)(tile, soundTrait);
+			reinterpret_cast<engine::PlayTileSoundFunction>(engine::kPlayTileSoundAddress)(tile, soundTrait);
 		}
 
 		// Sets Status subpage by key and syncs last knob index of subpage knob group.
@@ -75,9 +71,7 @@ namespace sef::stats_menu_sounds {
 		//
 		// Thread: Main
 		bool __fastcall SetStatusPageByKeyHook(void* statsMenu, void* /*unusedEdx*/, int subpage) {
-			using SetStatusPageFunction = bool(__thiscall*)(void*, int);
-
-			const bool hasChanged = reinterpret_cast<SetStatusPageFunction>(engine::kSetStatusPageAddress)(statsMenu, subpage);
+			const bool hasChanged = reinterpret_cast<engine::SetStatusPageFunction>(engine::kSetStatusPageAddress)(statsMenu, subpage);
 
 			if (hasChanged) {
 				SyncSubpageKnobIndex(statsMenu);
@@ -131,22 +125,22 @@ namespace sef::stats_menu_sounds {
 
 		if (settings.separateKnobIndices) {
 			// StatsMenu::DoEnter, Status page call of StatsMenu::MoveKnob.
-			const bool hasInstalledMoveKnob = ReplaceEngineCall(0x7DC23F, engine::kMoveKnobAddress, reinterpret_cast<void*>(&MoveStatusKnobHook));
+			const bool hasInstalledMoveKnob = ReplaceEngineCall(engine::kMoveKnobCallAddress, engine::kMoveKnobAddress, reinterpret_cast<void*>(&MoveStatusKnobHook));
 
 			// Only call of StatsMenu::Create, on Pip-Boy open.
-			const bool hasInstalledCreate = ReplaceEngineCall(0x704BFF, engine::kCreateAddress, reinterpret_cast<void*>(&CreateStatsMenuHook));
+			const bool hasInstalledCreate = ReplaceEngineCall(engine::kCreateCallAddress, engine::kCreateAddress, reinterpret_cast<void*>(&CreateStatsMenuHook));
 
 			hasInstalledSeparateKnobIndices = hasInstalledMoveKnob && hasInstalledCreate;
 		}
 
 		if (settings.muteHoverSoundOnKnobTurn) {
 			// InterfaceManager mouse hover, Tile::PlayTileSound with mouseover sound, before menu mouse enter.
-			hasInstalledHoverSoundMute = ReplaceEngineCall(0x70D5DE, engine::kPlayTileSoundAddress, reinterpret_cast<void*>(&PlayHoverSoundHook));
+			hasInstalledHoverSoundMute = ReplaceEngineCall(engine::kPlayTileSoundCallAddress, engine::kPlayTileSoundAddress, reinterpret_cast<void*>(&PlayHoverSoundHook));
 		}
 
 		if (settings.syncKnobIndexOnSubpageKey) {
 			// StatsMenu::DoGamepad, StatsMenu::SetStatusPage on up and down input.
-			hasInstalledSubpageSync = ReplaceEngineCall(0x7DB9BB, engine::kSetStatusPageAddress, reinterpret_cast<void*>(&SetStatusPageByKeyHook));
+			hasInstalledSubpageSync = ReplaceEngineCall(engine::kSetStatusPageCallAddress, engine::kSetStatusPageAddress, reinterpret_cast<void*>(&SetStatusPageByKeyHook));
 		}
 
 		MLOG("Stats Menu Hooks: Separate knob indices %s, hover sound mute %s, subpage sync %s", DescribeHookResult(settings.separateKnobIndices, hasInstalledSeparateKnobIndices), DescribeHookResult(settings.muteHoverSoundOnKnobTurn, hasInstalledHoverSoundMute), DescribeHookResult(settings.syncKnobIndexOnSubpageKey, hasInstalledSubpageSync));

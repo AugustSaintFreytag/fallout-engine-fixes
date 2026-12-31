@@ -1,19 +1,12 @@
 #include "engine/equipment.h"
 
 #include "engine/addresses.h"
+#include "engine/types.h"
 #include "utils/memory.h"
 
 #include <cstdint>
 
 namespace sef::engine {
-
-	namespace {
-
-		using GetEquippedItemFunction = void*(__thiscall*)(void* process);
-		using GetInventoryChangesFunction = void*(__cdecl*)(void* reference);
-		using DeleteItemFunction = void*(__thiscall*)(void* item, std::uint32_t freeMemory);
-
-	}
 
 	// Returns form of equipped weapon, or null if no weapon is equipped.
 	//
@@ -57,8 +50,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	void* GetBestWeaponForCreature(void* creature) {
-		using GetBestWeaponFunction = void*(__thiscall*)(void* inventoryChanges, void* baseForm, float* weaponScore, std::uint32_t weaponCategory, std::uint32_t includeLockedWeapon);
-
 		constexpr std::uint32_t kAnyWeaponCategory = 6;
 
 		void* baseForm = mem::Field<void*>(creature, kReferenceBaseFormOffset);
@@ -87,10 +78,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	void* GetDefaultAmmoForWeapon(void* actor, void* weapon) {
-		using GetDefaultAmmoFunction = void*(__thiscall*)(void* ammoComponent);
-		using GetWeaponTypeFunction = std::uint32_t(__thiscall*)(void* weapon);
-		using GetInventoryItemFunction = void*(__thiscall*)(void* inventoryChanges, void* form, std::uint32_t isLeftHand);
-
 		constexpr std::uint32_t kGrenadeWeaponType = 10;
 		constexpr std::uint32_t kMineWeaponType = 11;
 		constexpr std::uint32_t kThrownWeaponType = 13;

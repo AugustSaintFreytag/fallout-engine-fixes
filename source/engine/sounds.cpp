@@ -1,6 +1,7 @@
 #include "engine/sounds.h"
 
 #include "engine/addresses.h"
+#include "engine/types.h"
 #include "utils/memory.h"
 
 #include <cstdint>
@@ -13,14 +14,13 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	const char* GetSoundFilePath(const char* editorId) {
-		using LookupFunction = void*(__cdecl*)(const char*);
 		constexpr std::uint8_t kSoundFormType = 0x0D;
 
 		if (!editorId || !*editorId) {
 			return nullptr;
 		}
 
-		void* form = reinterpret_cast<LookupFunction>(kLookupByEditorIdAddress)(editorId);
+		void* form = reinterpret_cast<FindFormFunction>(kLookupByEditorIdAddress)(editorId);
 
 		if (!form || mem::Field<std::uint8_t>(form, kFormTypeOffset) != kSoundFormType) {
 			return nullptr;
@@ -147,8 +147,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	void PlayInterfaceSound(const char* editorId) {
-		using CreateSoundFunction = void(__thiscall*)(void* audio, void* sound, const char* editorId, std::uint32_t flags);
-		using PlaySoundFunction = void(__thiscall*)(void* sound, std::uint32_t unused);
 		constexpr std::uint32_t kSystemSound2DFlags = 0x100 | 0x20 | 0x1;
 		constexpr std::uint32_t kNoSoundId = 0xFFFFFFFF;
 

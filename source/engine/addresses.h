@@ -147,11 +147,15 @@ namespace sef::engine {
 	constexpr std::uintptr_t kTilesOffset = 0x90;
 
 	constexpr std::uintptr_t kCreateAddress = 0x7DA2C0;
+	constexpr std::uintptr_t kCreateCallAddress = 0x704BFF;
 
 	constexpr std::uintptr_t kMoveKnobAddress = 0x7DFD20;
+	constexpr std::uintptr_t kMoveKnobCallAddress = 0x7DC23F;
 	constexpr std::uintptr_t kVanillaLastKnobIndexAddress = 0x11DAD60;
 	constexpr std::uintptr_t kPlayTileSoundAddress = 0xA0B110;
+	constexpr std::uintptr_t kPlayTileSoundCallAddress = 0x70D5DE;
 	constexpr std::uintptr_t kSetStatusPageAddress = 0x7E0060;
+	constexpr std::uintptr_t kSetStatusPageCallAddress = 0x7DB9BB;
 
 	// Recipe Menu
 

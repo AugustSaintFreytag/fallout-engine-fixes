@@ -1,6 +1,7 @@
 #include "engine/input.h"
 
 #include "engine/addresses.h"
+#include "engine/types.h"
 #include "utils/memory.h"
 
 #include <cstdint>
@@ -17,8 +18,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	bool WasKeyPressed(int key) {
-		using GetKeyStateFunction = bool(__thiscall*)(void*, int, int);
-
 		if (key <= 0) {
 			return false;
 		}
@@ -37,8 +36,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	bool IsControlPressed(int control) {
-		using GetControlStateFunction = bool(__thiscall*)(void* inputGlobals, int control, int state);
-
 		void* inputGlobals = mem::Global<void*>(kInputGlobalsAddress);
 
 		if (!inputGlobals) {

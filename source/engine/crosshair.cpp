@@ -3,6 +3,7 @@
 #include "engine/addresses.h"
 #include "engine/player.h"
 #include "engine/teammates.h"
+#include "engine/types.h"
 #include "utils/memory.h"
 
 #include <algorithm>
@@ -101,31 +102,10 @@ namespace sef::engine {
 		//
 		// Thread: Main
 		bool CastRay(const Vector3& start, const Vector3& end, float& hitFraction, void*& hitReference) {
-			using PickFunction = void*(__thiscall*)(void* world, void* pick, bool usePhysics);
-			using FindReferenceForNodeFunction = void*(__cdecl*)(void* node);
-
 			constexpr std::uint32_t kCollisionGroupMask = 0xFFFF0000;
 			constexpr std::uint32_t kProjectileLayer = 6;
 			constexpr std::uint32_t kNoShapeKey = 0xFFFFFFFF;
 			constexpr float kPhysicsUnitsPerGameUnit = 0.142875f;
-
-			struct alignas(16) PickProperties {
-				float start[4];
-				float end[4];
-				std::uint8_t useShapeCollection;
-				std::uint32_t collisionFilter;
-				std::uint32_t unknown28[6];
-				float hitFraction;
-				std::uint32_t hitShapeKey;
-				std::uint32_t unknown48[2];
-				std::uint32_t hitSubshapeKey;
-				std::uint32_t unknown54[23];
-			};
-
-			static_assert(offsetof(PickProperties, collisionFilter) == 0x24);
-			static_assert(offsetof(PickProperties, hitFraction) == 0x40);
-			static_assert(offsetof(PickProperties, hitSubshapeKey) == 0x50);
-			static_assert(sizeof(PickProperties) == 0xB0);
 
 			void* world = mem::Global<void*>(kWorldAddress);
 			std::uint32_t playerCollisionFilter = 0;
@@ -170,9 +150,6 @@ namespace sef::engine {
 		//
 		// Thread: Main
 		bool FindAimPointOnBody(void* teammate, const ViewRay& viewRay, float& aimDistance) {
-			using GetBoundFunction = Vector3*(__thiscall*)(void* reference, Vector3* bound);
-			using GetScaleFunction = float(__thiscall*)(void* reference);
-
 			constexpr float kAimMargin = 16.0f;
 
 			// Actor bounds will follow pose, e.g. sneaking. 
@@ -323,8 +300,6 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	bool FindAimedPosition(float maximumDistance, Vector3& aimedPosition) {
-		using IsActorFunction = bool(__thiscall*)(void* reference);
-
 		ViewRay viewRay = {};
 
 		if (!GetViewRay(viewRay)) {

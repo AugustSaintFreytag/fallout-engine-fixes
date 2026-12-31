@@ -1,5 +1,6 @@
 #include "engine/sounds.h"
 
+#include "engine/addresses.h"
 #include "utils/memory.h"
 
 #include <cstdint>
@@ -13,10 +14,7 @@ namespace sef::engine {
 	// Thread: Main
 	const char* GetSoundFilePath(const char* editorId) {
 		using LookupFunction = void*(__cdecl*)(const char*);
-		constexpr std::uintptr_t kLookupByEditorIdAddress = 0x483A00;
 		constexpr std::uint8_t kSoundFormType = 0x0D;
-		constexpr std::uintptr_t kFormTypeOffset = 0x04;
-		constexpr std::uintptr_t kSoundFilePathOffset = 0x34;
 
 		if (!editorId || !*editorId) {
 			return nullptr;

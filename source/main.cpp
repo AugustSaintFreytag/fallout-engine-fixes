@@ -11,6 +11,7 @@
 #include "features/recipe_menu_icons/recipe_menu_icons.h"
 #include "features/stats_menu_sounds/knob_hooks.h"
 #include "features/system_keep_awake/system_keep_awake.h"
+#include "features/teammate_control/teammate_control.h"
 #include "features/video_device_recovery/video_device_recovery.h"
 #include "utils/log.h"
 
@@ -87,6 +88,12 @@ extern "C" {
 			MLOG("Error: Could not install Recipe Menu Icons.");
 		}
 
+		const auto* eventInterface = static_cast<const NVSEEventManagerInterface*>(nvse->QueryInterface(kInterface_EventManager));
+
+		if (!sef::teammate_control::InstallTeammateControlFeature(eventInterface)) {
+			MLOG("Error: Could not register event of Teammate Control.");
+		}
+
 		// xNVSE silently ignores a second listener, so all fixes share one message listener.
 		auto* messaging = static_cast<NVSEMessagingInterface*>(nvse->QueryInterface(kInterface_Messaging));
 		const auto handleMessage = [](NVSEMessagingInterface::Message* message) {
@@ -96,10 +103,11 @@ extern "C" {
 			}
 
 			sef::system_keep_awake::HandleMainLoopMessage(message);
+			sef::teammate_control::HandleMainLoopMessage(message);
 		};
 
 		if (!messaging || !messaging->RegisterListener(nvse->GetPluginHandle(), "NVSE", handleMessage)) {
-			MLOG("Error: Could not register for NVSE messages. Radio Keys and System Keep Awake stay off.");
+			MLOG("Error: Could not register for NVSE messages. Radio Keys, System Keep Awake, and Teammate Control stay off.");
 		}
 
 		MLOG("Plugin loaded.");

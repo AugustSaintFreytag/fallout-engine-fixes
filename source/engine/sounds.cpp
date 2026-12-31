@@ -144,5 +144,20 @@ namespace sef::engine {
 		void* audioManager = reinterpret_cast<GetAudioManagerFunction>(kGetAudioManagerAddress)();
 		reinterpret_cast<PrecacheFunction>(kPrecacheAddress)(audioManager, preloadSound);
 	}
+	
+	// Plays interface sound by editor id.
+	//
+	// Thread: Main
+	void PlayInterfaceSound(const char* editorId) {
+		using CreateSoundFunction = void(__thiscall*)(void* audio, void* sound, const char* editorId, std::uint32_t flags);
+		using PlaySoundFunction = void(__thiscall*)(void* sound, std::uint32_t unused);
+		constexpr std::uint32_t kSystemSound2DFlags = 0x100 | 0x20 | 0x1;
+		constexpr std::uint32_t kNoSoundId = 0xFFFFFFFF;
+
+		std::uint32_t sound[3] = { kNoSoundId, 0, 0 };
+
+		reinterpret_cast<CreateSoundFunction>(kCreateSoundAddress)(reinterpret_cast<void*>(kAudioAddress), sound, editorId, kSystemSound2DFlags);
+		reinterpret_cast<PlaySoundFunction>(kPlaySoundAddress)(sound, 0);
+	}
 
 }

@@ -4,6 +4,8 @@
 
 #include <Windows.h>
 
+#include <cstdlib>
+
 namespace sef::config {
 
 	namespace {
@@ -11,9 +13,28 @@ namespace sef::config {
 		// Thread: Main
 		Settings g_settings;
 
+		// Decoding
+
 		bool ReadBool(const char* iniPath, const char* section, const char* key, bool fallbackValue) {
 			return GetPrivateProfileIntA(section, key, static_cast<INT>(fallbackValue), iniPath) != 0;
 		}
+
+		float ReadFloat(const char* iniPath, const char* section, const char* key, float fallbackValue) {
+			char text[32] = {};
+			GetPrivateProfileStringA(section, key, "", text, sizeof(text), iniPath);
+
+			char* textEnd = nullptr;
+			const float value = std::strtof(text, &textEnd);
+
+			// If key is missing, or value is no positive number, keep fallback value.
+			if (textEnd == text || !(value > 0.0f)) {
+				return fallbackValue;
+			}
+
+			return value;
+		}
+
+		// Loading
 
 		void LoadStatsMenu(const char* iniPath, StatsMenuSettings& statsMenu) {
 			const char* section = "Stats Menu";

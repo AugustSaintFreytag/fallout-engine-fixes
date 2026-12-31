@@ -40,6 +40,13 @@ add_library(SaintsEngineFixes SHARED
 
 	source/features/system_keep_awake/system_keep_awake.cpp
 
+	source/features/teammate_control/teammate_command_events.cpp
+	source/features/teammate_control/teammate_commands.cpp
+	source/features/teammate_control/teammate_control.cpp
+	source/features/teammate_control/teammate_prompt.cpp
+	source/features/teammate_control/teammate_selection.cpp
+	source/features/teammate_control/teammate_waiting.cpp
+
 	source/features/video_device_recovery/video_device_recovery.cpp
 
 	source/utils/log.cpp

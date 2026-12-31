@@ -1,0 +1,20 @@
+#pragma once
+
+#include "engine/vector.h"
+
+namespace sef::teammate_control {
+
+	enum class TeammateCommand : int {
+		Follow = 0,
+		Wait = 1,
+		Go = 2,
+		Attack = 3,
+	};
+
+	void ToggleTeammateWaiting(void* teammate);
+
+	void SendTeammateToPosition(void* teammate, const engine::Vector3& position);
+
+	void UpdateControlledTeammate(bool isGameLoading);
+
+}

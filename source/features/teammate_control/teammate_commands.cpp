@@ -1,0 +1,89 @@
+#include "features/teammate_control/teammate_commands.h"
+
+#include "engine/addresses.h"
+#include "engine/forms.h"
+#include "engine/teammates.h"
+#include "features/teammate_control/teammate_command_events.h"
+#include "utils/log.h"
+#include "utils/memory.h"
+
+#include <cstdint>
+
+namespace sef::teammate_control {
+
+	namespace {
+
+		// Form id of a controlled teammate with wait position still to be set.
+		//
+		// Thread: Main
+		std::uint32_t g_controlledTeammateFormId = 0;
+
+		// Position for a controlled teammate to go and wait.
+		//
+		// Thread: Main
+		engine::Vector3 g_controlledPosition = {};
+
+	}
+
+	// Toggles the given teammate between wait and follow modes.
+	//
+	// Thread: Main
+	void ToggleTeammateWaiting(void* teammate) {
+		if (engine::IsTeammateWaiting(teammate)) {
+			engine::RunTeammateTopic(teammate, "FollowersLetsGo");
+			DispatchDistantCommandEvent(teammate, TeammateCommand::Follow, nullptr);
+			
+			MLOG("Teammate Control: Follow");
+
+			return;
+		}
+
+		engine::RunTeammateTopic(teammate, "FollowersWait");
+		DispatchDistantCommandEvent(teammate, TeammateCommand::Wait, nullptr);
+		
+		MLOG("Teammate Control: Wait");
+	}
+
+	// Sends the given teammate to wait at the set position.
+	//
+	// Thread: Main
+	void SendTeammateToPosition(void* teammate, const engine::Vector3& position) {
+		if (!engine::IsTeammateWaiting(teammate)) {
+			engine::RunTeammateTopic(teammate, "FollowersWait");
+		}
+
+		g_controlledTeammateFormId = mem::Field<std::uint32_t>(teammate, engine::kFormIdOffset);
+		g_controlledPosition = position;
+
+		DispatchDistantCommandEvent(teammate, TeammateCommand::Go, nullptr);
+		MLOG("Teammate Control: Go to %.0f, %.0f, %.0f", position.x, position.y, position.z);
+	}
+
+	// Updates the previously controlled teammate and their wait positions.
+	//
+	// Thread: Main
+	void UpdateControlledTeammate(bool isGameLoading) {
+		if (!g_controlledTeammateFormId) {
+			return;
+		}
+
+		if (isGameLoading) {
+			g_controlledTeammateFormId = 0;
+			return;
+		}
+
+		void* teammate = engine::FindFormById(g_controlledTeammateFormId);
+
+		// If teammate was dismissed or told to follow, clear previously set position.
+		if (!engine::IsTeammate(teammate) || !engine::IsTeammateWaiting(teammate)) {
+			g_controlledTeammateFormId = 0;
+			return;
+		}
+
+		if (engine::SetTeammateWaitPosition(teammate, g_controlledPosition)) {
+			g_controlledTeammateFormId = 0;
+			MLOG("Teammate Control: Wait position set");
+		}
+	}
+
+}

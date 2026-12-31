@@ -14,12 +14,16 @@ add_library(SaintsEngineFixes SHARED
 	source/config/settings.cpp
 	source/config/stewie_hotkeys.cpp
 
+	source/engine/crosshair.cpp
 	source/engine/equipment.cpp
 	source/engine/files.cpp
+	source/engine/forms.cpp
 	source/engine/input.cpp
+	source/engine/navmesh.cpp
 	source/engine/player.cpp
 	source/engine/radio.cpp
 	source/engine/sounds.cpp
+	source/engine/teammates.cpp
 	source/engine/tiles.cpp
 
 	source/features/addiction_message/addiction_message.cpp

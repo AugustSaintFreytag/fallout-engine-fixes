@@ -145,11 +145,11 @@ namespace sef::engine {
 			return true;
 		}
 
-		// Finds an aim point on the body of the given teammate, as distance along the given view ray.
+		// Finds an aim point on the body of the given teammate, as distance along the given view ray and share of body height.
 		// Returns false if view ray misses body.
 		//
 		// Thread: Main
-		bool FindAimPointOnBody(void* teammate, const ViewRay& viewRay, float& aimDistance) {
+		bool FindAimPointOnBody(void* teammate, const ViewRay& viewRay, float& aimDistance, float& heightShare) {
 			constexpr float kAimMargin = 16.0f;
 
 			// Actor bounds will follow pose, e.g. sneaking. 
@@ -202,6 +202,8 @@ namespace sef::engine {
 			if (aimDistance <= 0.0f) {
 				return false;
 			}
+
+			heightShare = (offset.z + direction.z * aimDistance - bottom) / (top - bottom);
 
 			const float missX = offset.x + direction.x * aimDistance;
 			const float missY = offset.y + direction.y * aimDistance;
@@ -260,9 +262,10 @@ namespace sef::engine {
 			}
 
 			float aimDistance = 0.0f;
+			float heightShare = 0.0f;
 
 			// If view misses body, or closer teammate is in view, skip teammate.
-			if (!FindAimPointOnBody(teammate, viewRay, aimDistance) || aimDistance > aimedDistance) {
+			if (!FindAimPointOnBody(teammate, viewRay, aimDistance, heightShare) || aimDistance > aimedDistance) {
 				continue;
 			}
 
@@ -293,6 +296,35 @@ namespace sef::engine {
 		}
 
 		return aimedTeammate;
+	}
+
+	// Returns true if player aims at the feet of the given teammate.
+	// Checks the lower area of the body, or the ground nearby if an aimed position is given.
+	//
+	// Thread: Main
+	bool IsAimingAtFeet(void* teammate, const Vector3* aimedPosition) {
+		constexpr float kLowerAreaShare = 0.25f;
+		constexpr float kFeetRadius = 128.0f;
+
+		if (aimedPosition) {
+			const Vector3& position = mem::Field<Vector3>(teammate, kPositionOffset);
+
+			const float distanceX = aimedPosition->x - position.x;
+			const float distanceY = aimedPosition->y - position.y;
+			const float distanceZ = aimedPosition->z - position.z;
+
+			return distanceX * distanceX + distanceY * distanceY + distanceZ * distanceZ <= kFeetRadius * kFeetRadius;
+		}
+
+		ViewRay viewRay = {};
+		float aimDistance = 0.0f;
+		float heightShare = 0.0f;
+
+		if (!GetViewRay(viewRay) || !FindAimPointOnBody(teammate, viewRay, aimDistance, heightShare)) {
+			return false;
+		}
+
+		return heightShare <= kLowerAreaShare;
 	}
 
 	// Finds position on terrain or objects player aims at, up to maximum distance. 

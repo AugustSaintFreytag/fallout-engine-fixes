@@ -29,6 +29,8 @@ namespace sef::mem {
 
 	std::uintptr_t RedirectCall(std::uintptr_t callAddress, void* replacementFunction);
 
+	bool ReplaceWithCallAfterBytes(std::uintptr_t address, const std::uint8_t* expectedBytes, std::size_t numberOfBytes, const std::uint8_t* leadingBytes, std::size_t numberOfLeadingBytes, void* targetFunction);
+
 	bool ReplaceWithCall(std::uintptr_t address, const std::uint8_t* expectedBytes, std::size_t numberOfBytes, void* targetFunction);
 
 }

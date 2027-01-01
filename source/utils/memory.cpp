@@ -2,6 +2,7 @@
 
 #include <Windows.h>
 
+#include <algorithm>
 #include <cstring>
 
 namespace sef::mem {
@@ -31,28 +32,38 @@ namespace sef::mem {
 		return true;
 	}
 
+	// Replaces instructions at address with leading bytes and call to target function, padded with NOPs.
+	// Bails and returns false on byte mismatch.
+	//
+	// Thread: Main
+	bool ReplaceWithCallAfterBytes(std::uintptr_t address, const std::uint8_t* expectedBytes, std::size_t numberOfBytes, const std::uint8_t* leadingBytes, std::size_t numberOfLeadingBytes, void* targetFunction) {
+		constexpr std::uint8_t kCallOpcode = 0xE8;
+		constexpr std::uint8_t kNopOpcode = 0x90;
+		constexpr std::size_t kCallSize = 5;
+		constexpr std::size_t kMaxNumberOfBytes = 64;
+
+		if (numberOfBytes < numberOfLeadingBytes + kCallSize || numberOfBytes > kMaxNumberOfBytes) {
+			return false;
+		}
+
+		std::uint8_t replacementBytes[kMaxNumberOfBytes];
+		const std::uintptr_t nextInstruction = address + numberOfLeadingBytes + kCallSize;
+		const auto relativeTarget = static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(targetFunction) - nextInstruction);
+
+		std::memset(replacementBytes, kNopOpcode, numberOfBytes);
+		std::copy_n(leadingBytes, numberOfLeadingBytes, replacementBytes);
+		replacementBytes[numberOfLeadingBytes] = kCallOpcode;
+		std::memcpy(replacementBytes + numberOfLeadingBytes + 1, &relativeTarget, sizeof(relativeTarget));
+
+		return PatchBytes(address, expectedBytes, replacementBytes, numberOfBytes);
+	}
+
 	// Replaces instructions at address with call to target function, padded with NOPs.
 	// Bails and returns false on byte mismatch.
 	//
 	// Thread: Main
 	bool ReplaceWithCall(std::uintptr_t address, const std::uint8_t* expectedBytes, std::size_t numberOfBytes, void* targetFunction) {
-		constexpr std::uint8_t kCallOpcode = 0xE8;
-		constexpr std::uint8_t kNopOpcode = 0x90;
-		constexpr std::size_t kCallSize = 5;
-		constexpr std::size_t kMaxNumberOfBytes = 16;
-
-		if (numberOfBytes < kCallSize || numberOfBytes > kMaxNumberOfBytes) {
-			return false;
-		}
-
-		std::uint8_t replacementBytes[kMaxNumberOfBytes];
-		const auto relativeTarget = static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(targetFunction) - (address + kCallSize));
-
-		replacementBytes[0] = kCallOpcode;
-		std::memcpy(replacementBytes + 1, &relativeTarget, sizeof(relativeTarget));
-		std::memset(replacementBytes + kCallSize, kNopOpcode, numberOfBytes - kCallSize);
-
-		return PatchBytes(address, expectedBytes, replacementBytes, numberOfBytes);
+		return ReplaceWithCallAfterBytes(address, expectedBytes, numberOfBytes, nullptr, 0, targetFunction);
 	}
 
 	// Redirects call at address to replacement function.

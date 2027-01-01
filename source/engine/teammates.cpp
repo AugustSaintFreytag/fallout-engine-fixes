@@ -57,6 +57,20 @@ namespace sef::engine {
 		return reinterpret_cast<GetScriptVariableFunction>(kGetScriptVariableAddress)(teammate, "Waiting") > 0.0;
 	}
 
+	// Returns true if the given reference is a passive teammate.
+	// Passive in vanilla means the teammate engages in combat only when provoked.
+	//
+	// Thread: Main, AI
+	bool IsTeammatePassive(void* reference) {
+		if (!IsTeammate(reference)) {
+			return false;
+		}
+
+		// Engine returns -1 if the variable doesn't exist, 0 if "passive", 1 if "aggressive".
+		bool hasFollowerAggressionSwitch = reinterpret_cast<GetScriptVariableFunction>(kGetScriptVariableAddress)(reference, "FollowerSwitchAggressive") == 0.0;
+		return hasFollowerAggressionSwitch;
+	}
+
 	// Sets the wait position of the given teammate. 
 	// Returns false if wait package of teammate is not running.
 	//

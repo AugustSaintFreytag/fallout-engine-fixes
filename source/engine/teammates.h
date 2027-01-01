@@ -18,6 +18,8 @@ namespace sef::engine {
 
 	bool IsTeammateWaiting(void* teammate);
 
+	bool IsTeammatePassive(void* reference);
+
 	bool SetTeammateWaitPosition(void* teammate, const Vector3& position);
 
 	void RunTeammateTopic(void* teammate, const char* topicEditorId);

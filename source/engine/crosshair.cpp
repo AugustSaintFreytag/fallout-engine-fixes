@@ -298,6 +298,42 @@ namespace sef::engine {
 		return aimedTeammate;
 	}
 
+	// Finds the living actor player aims at, except for teammates, beyond activation range and up to maximum distance.
+	// Returns null if no actor can be found.
+	//
+	// Thread: Main
+	void* FindAimedActor(float maximumDistance) {
+		const float activationDistance = static_cast<float>(mem::Global<int>(kActivatePickLengthAddress + kSettingValueOffset));
+		ViewRay viewRay = {};
+
+		if (maximumDistance <= activationDistance || !GetViewRay(viewRay)) {
+			return nullptr;
+		}
+
+		const Vector3 end = GetPointAlongRay(viewRay, maximumDistance);
+
+		float hitFraction = 1.0f;
+		void* hitReference = nullptr;
+
+		if (!CastRay(viewRay.origin, end, hitFraction, hitReference)) {
+			return nullptr;
+		}
+
+		if (!hitReference || maximumDistance * hitFraction <= activationDistance) {
+			return nullptr;
+		}
+
+		if (!mem::VirtualFunction<IsActorFunction>(hitReference, kIsActorOffset)(hitReference)) {
+			return nullptr;
+		}
+
+		if (IsTeammate(hitReference) || mem::VirtualFunction<bool(__thiscall*)(void*, bool)>(hitReference, kIsDeadOffset)(hitReference, false)) {
+			return nullptr;
+		}
+
+		return hitReference;
+	}
+
 	// Returns true if player aims at the feet of the given teammate.
 	// Checks the lower area of the body, or the ground nearby if an aimed position is given.
 	//

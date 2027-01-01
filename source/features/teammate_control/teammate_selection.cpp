@@ -36,6 +36,17 @@ namespace sef::teammate_control {
 		g_selectionEndTime = GetTickCount64() + static_cast<ULONGLONG>(config::Get().companions.teammateSelectionDuration * kMillisecondsPerSecond);
 	}
 
+	// Extends the current teammate selection by another full duration.
+	//
+	// Thread: Main
+	void ExtendTeammateSelection() {
+		void* selectedTeammate = GetSelectedTeammate();
+
+		if (selectedTeammate) {
+			SelectTeammate(selectedTeammate);
+		}
+	}
+
 	// Returns the currently selected teammate.
 	// Returns null if no teammate is selected or after selection has expired.
 	//

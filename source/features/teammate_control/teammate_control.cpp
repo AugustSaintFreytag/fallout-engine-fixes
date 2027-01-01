@@ -8,6 +8,7 @@
 #include "engine/player.h"
 #include "engine/sounds.h"
 #include "engine/teammates.h"
+#include "engine/types.h"
 #include "features/teammate_control/teammate_command_events.h"
 #include "features/teammate_control/teammate_commands.h"
 #include "features/teammate_control/teammate_prompt.h"
@@ -17,6 +18,7 @@
 #include "utils/log.h"
 #include "utils/memory.h"
 
+#include <cstddef>
 #include <cstdint>
 
 namespace sef::teammate_control {
@@ -24,6 +26,11 @@ namespace sef::teammate_control {
 	namespace {
 
 		// Library
+
+		// Previous targets of calls for the no activation sound.
+		//
+		// Thread: Main
+		std::uintptr_t g_previousGetNoActivationSound[2] = {};
 
 		// Returns true if teammate use key is viable for commands.
 		// Will return false if key has vanilla bindings, menu, or VATS.
@@ -153,6 +160,56 @@ namespace sef::teammate_control {
 			UpdateTeammatePrompt(aimedTeammate, actionText);
 		}
 
+		// Returns the no activation sound, or null if the use key commands a teammate.
+		//
+		// Thread: Main
+		template <std::size_t callIndex>
+		void* __cdecl GetNoActivationSoundHook() {
+			const float commandDistance = config::Get().companions.teammateCommandDistance;
+			void* noActivationSound = reinterpret_cast<engine::GetNoActivationSoundFunction>(g_previousGetNoActivationSound[callIndex])();
+
+			if (!CanUseKeyCommand()) {
+				return noActivationSound;
+			}
+
+			// If aiming at a teammate, use key selects or commands, skip sound.
+			if (engine::FindAimedTeammate(commandDistance)) {
+				return nullptr;
+			}
+
+			void* selectedTeammate = GetSelectedTeammate();
+			engine::Vector3 aimedPosition = {};
+
+			if (!selectedTeammate || !engine::CanCommandTeammate(selectedTeammate) || !engine::FindAimedPosition(commandDistance, aimedPosition)) {
+				return noActivationSound;
+			}
+
+			// If aiming at ground near feet, use key lets teammate roam, skip sound.
+			if (engine::IsAimingAtFeet(selectedTeammate, &aimedPosition) && !IsTeammateRoaming(selectedTeammate)) {
+				return nullptr;
+			}
+
+			engine::Vector3 walkablePosition = {};
+
+			// If aiming at walkable ground, use key sends teammate there, skip sound.
+			if (engine::FindWalkablePosition(aimedPosition, walkablePosition)) {
+				return nullptr;
+			}
+
+			return noActivationSound;
+		}
+
+		// Installs hooks for the no activation sound.
+		// Returns false if a hook could not be installed.
+		//
+		// Thread: Main
+		bool InstallActivationSoundHooks() {
+			g_previousGetNoActivationSound[0] = mem::RedirectCall(engine::kGetNoActivationSoundCallAddresses[0], reinterpret_cast<void*>(&GetNoActivationSoundHook<0>));
+			g_previousGetNoActivationSound[1] = mem::RedirectCall(engine::kGetNoActivationSoundCallAddresses[1], reinterpret_cast<void*>(&GetNoActivationSoundHook<1>));
+
+			return g_previousGetNoActivationSound[0] && g_previousGetNoActivationSound[1];
+		}
+
 	}
 
 	// Installs teammate control feature and hooks.
@@ -168,10 +225,18 @@ namespace sef::teammate_control {
 		}
 
 		if (!InstallTeammateWaitingHooks()) {
-			MLOG("Error: Could not install waiting hooks of Teammate Control.");
+			MLOG("Error: Could not install waiting hooks of teammate control.");
 		}
 
-		MLOG("Teammate Control: Installed, distance %.0f, selection duration %.1f s", settings.teammateCommandDistance, settings.teammateSelectionDuration);
+		if (!InstallRoamingHook()) {
+			MLOG("Error: Could not install roaming hook of teammate control.");
+		}
+
+		if (!InstallActivationSoundHooks()) {
+			MLOG("Error: Could not install activation sound hooks of teammate control.");
+		}
+
+		MLOG("Teammate Control: Installed, distance %.0f, selection duration %.1fs.", settings.teammateCommandDistance, settings.teammateSelectionDuration);
 
 		return RegisterDistantCommandEvent(eventInterface);
 	}
@@ -191,6 +256,7 @@ namespace sef::teammate_control {
 		if (message->type == NVSEMessagingInterface::kMessage_PreLoadGame || message->type == NVSEMessagingInterface::kMessage_ExitToMainMenu) {
 			ClearSelectedTeammate();
 			UpdateControlledTeammate(true);
+			UpdateRoamingTeammates(true);
 			return;
 		}
 
@@ -199,6 +265,7 @@ namespace sef::teammate_control {
 		}
 
 		UpdateControlledTeammate(false);
+		UpdateRoamingTeammates(false);
 
 		const bool canUseKeyCommand = CanUseKeyCommand();
 

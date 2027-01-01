@@ -64,6 +64,7 @@ namespace sef::engine {
 	constexpr std::uintptr_t kCreateSoundAddress = 0xAD7550;
 	constexpr std::uintptr_t kPlaySoundAddress = 0xAD8830;
 	constexpr std::uintptr_t kSoundFilePathOffset = 0x34;
+	constexpr std::uintptr_t kGetNoActivationSoundCallAddresses[] = { 0x940810, 0x9433B7 };
 
 	// Inventory
 
@@ -178,6 +179,7 @@ namespace sef::engine {
 	constexpr std::uintptr_t kStartPackagePathCallAddress = 0x913019;
 	constexpr std::uintptr_t kResetForWorldspaceCallAddress = 0x675BE5;
 	constexpr std::uintptr_t kResetForCellCallAddress = 0x675DA2;
+	constexpr std::uintptr_t kGetPackageRadiusCallAddress = 0x8ED4CE;
 
 	// Thread Idle
 

@@ -27,6 +27,10 @@ namespace sef::engine {
 	using ResetStartLocationFunction = void(__thiscall*)(void* actor);
 	using StartPathFunction = void(__thiscall*)(void* actor, void* pathRequest, const Vector3* destination, void* cell, void* worldspace, float radius, void* avoidedNodes);
 
+	// Packages
+
+	using GetPackageRadiusFunction = int(__thiscall*)(void* package, void* actor);
+
 	// Actor Processes
 
 	using GetPackageDataFunction = void*(__thiscall*)(void* process);
@@ -37,6 +41,7 @@ namespace sef::engine {
 
 	using CreateSoundFunction = void(__thiscall*)(void* audio, void* sound, const char* editorId, std::uint32_t flags);
 	using PlaySoundFunction = void(__thiscall*)(void* sound, std::uint32_t unused);
+	using GetNoActivationSoundFunction = void*(__cdecl*)();
 
 	// Inventory
 

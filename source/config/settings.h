@@ -68,6 +68,9 @@ namespace sef::config {
 
 		// Duration of teammate selection, in seconds.
 		float teammateSelectionDuration = 8.0f;
+
+		// Key to hold for alternative teammate commands, as scan code. 42 = Left Shift, 0 = no key
+		int teammateModifierKey = 42;
 	};
 
 	// Recipe Menu

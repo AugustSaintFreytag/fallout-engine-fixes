@@ -21,6 +21,7 @@ namespace sef::engine {
 
 	using GetScriptVariableFunction = double(__thiscall*)(void* actor, const char* variableName);
 	using SetScriptVariableFunction = bool(__thiscall*)(void* actor, const char* variableName, double value);
+	using GetIronSightsFunction = bool(__thiscall*)(void* actor);
 	using ShouldCompanionWheelOpenFunction = bool(__cdecl*)(void* teammate);
 	using GetStartLocationFunction = void*(__thiscall*)(void* extraDataList);
 	using GetStartFormFunction = void*(__thiscall*)(void* actor);
@@ -40,12 +41,14 @@ namespace sef::engine {
 
 	// Combat
 
+	using GetShouldAttackActorFunction = bool(__thiscall*)(void* actor, void* target, bool wasAttacked, int* reaction, bool shouldIgnoreCombat);
 	using CheckShouldFleeFunction = bool(__thiscall*)(void* combatState);
 
 	// Sounds
 
 	using CreateSoundFunction = void(__thiscall*)(void* audio, void* sound, const char* editorId, std::uint32_t flags);
 	using PlaySoundFunction = void(__thiscall*)(void* sound, std::uint32_t unused);
+	using SetSoundVolumeFunction = bool(__thiscall*)(void* sound, float volume);
 	using GetNoActivationSoundFunction = void*(__cdecl*)();
 
 	// Inventory

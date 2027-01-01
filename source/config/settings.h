@@ -55,7 +55,7 @@ namespace sef::config {
 		// Fixes unwanted movement after exchanging items (e.g. Mr. Handy rotating their arms back and forth).
 		bool skipUnchangedEquipmentReset = true;
 
-		// Revises passivity of teammates in combat to be more practically useful. 0 = vanilla
+		// Overhauls passivity of teammates in combat to be more practically useful. 0 = vanilla
 		// In vanilla, "aggressive" means the teammate attacks any living being on sight, "passive" means the teammate starts attacking as soon as combat begins.
 		// With engagement management enabled, "aggressive" means the teammate joins combat if initiated, "passive" means the teammate will not enagage in combat at all and flee if necessary.
 		bool manageTeammateEngagement = true;

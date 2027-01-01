@@ -4,6 +4,7 @@
 #include "engine/forms.h"
 #include "engine/teammates.h"
 #include "features/teammate_command_response/teammate_command_response.h"
+#include "features/teammate_control/teammate_attacking.h"
 #include "features/teammate_control/teammate_command_events.h"
 #include "features/teammate_control/teammate_roaming.h"
 #include "utils/log.h"
@@ -21,7 +22,8 @@ namespace sef::teammate_control {
 		// Thread: Main
 		std::uint32_t g_controlledTeammateFormId = 0;
 
-		// Position for a controlled teammate to go and wait. Empty if teammate should roam instead.
+		// Position for a controlled teammate to go and wait. 
+		// Empty if teammate should roam instead.
 		//
 		// Thread: Main
 		std::optional<engine::Vector3> g_controlledPosition;
@@ -32,7 +34,12 @@ namespace sef::teammate_control {
 	//
 	// Thread: Main
 	void ToggleTeammateWaiting(void* teammate) {
-		if (engine::IsTeammateWaiting(teammate)) {
+		// If teammate is attacking, call teammate back to follow mode first.
+		const bool shouldFollow = engine::IsTeammateWaiting(teammate) || IsTeammateAttacking(teammate);
+
+		StopTeammateAttacking(teammate);
+
+		if (shouldFollow) {
 			teammate_command_response::RunCommandTopic(teammate, "FollowersLetsGo");
 			DispatchDistantCommandEvent(teammate, TeammateCommand::Follow, nullptr);
 			
@@ -92,6 +99,8 @@ namespace sef::teammate_control {
 	//
 	// Thread: Main
 	void SendTeammateToPosition(void* teammate, const engine::Vector3& position) {
+		StopTeammateAttacking(teammate);
+
 		if (!engine::IsTeammateWaiting(teammate)) {
 			teammate_command_response::RunCommandTopic(teammate, "FollowersWait");
 		}
@@ -107,6 +116,8 @@ namespace sef::teammate_control {
 	//
 	// Thread: Main
 	void RoamTeammate(void* teammate) {
+		StopTeammateAttacking(teammate);
+
 		if (!engine::IsTeammateWaiting(teammate)) {
 			teammate_command_response::RunCommandTopic(teammate, "FollowersWait");
 		}
@@ -116,6 +127,26 @@ namespace sef::teammate_control {
 
 		DispatchDistantCommandEvent(teammate, TeammateCommand::Roam, nullptr);
 		MLOG("Teammate Control: Roam.");
+	}
+
+	// Sends the given teammate to attack the given target.
+	//
+	// Thread: Main
+	void SendTeammateToAttack(void* teammate, void* target) {
+		// Passive teammate would flee from target, switch to aggressive first.
+		if (engine::IsTeammatePassive(teammate)) {
+			teammate_command_response::RunCommandTopic(teammate, "FollowersTacticsCombatAggressive");
+			engine::SetTeammatePassive(teammate, false);
+		}
+
+		DispatchDistantCommandEvent(teammate, TeammateCommand::Attack, target);
+
+		if (!StartTeammateAttacking(teammate, target)) {
+			MLOG("Error: Could not start attack of teammate.");
+			return;
+		}
+
+		MLOG("Teammate Control: Attack %08X.", mem::Field<std::uint32_t>(target, engine::kFormIdOffset));
 	}
 
 	// Updates the previously controlled teammate and their wait position or roaming.

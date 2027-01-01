@@ -26,6 +26,8 @@ namespace sef::teammate_control {
 
 	void RoamTeammate(void* teammate);
 
+	void SendTeammateToAttack(void* teammate, void* target);
+
 	void UpdateControlledTeammate(bool isGameLoading);
 
 }

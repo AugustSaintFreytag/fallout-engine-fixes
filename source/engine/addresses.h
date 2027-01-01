@@ -41,6 +41,9 @@ namespace sef::engine {
 	constexpr std::uintptr_t kExtraDataListOffset = 0x44;
 	constexpr std::uintptr_t kIsTeammateOffset = 0x18D;
 	constexpr std::uintptr_t kIsActorOffset = 0x100;
+	constexpr std::uintptr_t kIsDeadOffset = 0x22C;
+	constexpr std::uintptr_t kGetCombatControllerOffset = 0x428;
+	constexpr std::uintptr_t kGetIronSightsAddress = 0x8BBC10;
 
 	// Actor Processing
 
@@ -61,6 +64,8 @@ namespace sef::engine {
 
 	// Combat
 
+	constexpr std::uintptr_t kGetShouldAttackActorAddress = 0x8B06D0;
+	constexpr std::uintptr_t kIsCombatTargetAddress = 0x97FA10;
 	constexpr std::uintptr_t kCombatStateControllerOffset = 0x1C4;
 	constexpr std::uintptr_t kCombatControllerActorOffset = 0xBC;
 
@@ -69,6 +74,7 @@ namespace sef::engine {
 	constexpr std::uintptr_t kAudioAddress = 0x11F6D98;
 	constexpr std::uintptr_t kCreateSoundAddress = 0xAD7550;
 	constexpr std::uintptr_t kPlaySoundAddress = 0xAD8830;
+	constexpr std::uintptr_t kSetSoundVolumeAddress = 0xAD89E0;
 	constexpr std::uintptr_t kSoundFilePathOffset = 0x34;
 	constexpr std::uintptr_t kGetNoActivationSoundCallAddresses[] = { 0x940810, 0x9433B7 };
 
@@ -100,6 +106,8 @@ namespace sef::engine {
 	constexpr std::uintptr_t kWorldAddress = 0x11DEA10;
 	constexpr std::uintptr_t kPickAddress = 0x458440;
 	constexpr std::uintptr_t kFindReferenceForNodeAddress = 0x56F930;
+	constexpr std::uintptr_t kActivatePickLengthAddress = 0x11D10D4;
+	constexpr std::uintptr_t kSettingValueOffset = 0x4;
 
 	// Navmesh
 
@@ -134,6 +142,7 @@ namespace sef::engine {
 
 	constexpr std::uintptr_t kHudMenuAddress = 0x11D96C0;
 	constexpr std::uintptr_t kActionTileOffset = 0x9C;
+	constexpr std::uintptr_t kInfoTileOffset = 0x138;
 	constexpr std::uintptr_t kUpdatePromptAddress = 0x775A00;
 
 	// Tiles
@@ -189,6 +198,7 @@ namespace sef::engine {
 	constexpr std::uintptr_t kResetForWorldspaceCallAddress = 0x675BE5;
 	constexpr std::uintptr_t kResetForCellCallAddress = 0x675DA2;
 	constexpr std::uintptr_t kGetPackageRadiusCallAddress = 0x8ED4CE;
+	constexpr std::uintptr_t kGetShouldAttackActorCallAddress = 0x986E2D;
 	constexpr std::uintptr_t kGetAggressiveVariableCallAddress = 0x8B0750;
 	constexpr std::uintptr_t kLoadCombatTargetAddress = 0x8B0762;
 	constexpr std::uintptr_t kIsTargetInCombatCallAddress = 0x8B0765;

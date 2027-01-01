@@ -66,6 +66,9 @@ namespace sef::config {
 		// Maximum distance to point at teammate or ground, in game units (70 units are about 1 meter).
 		float teammateCommandDistance = 2100.0f;
 
+		// Maximum distance to let teammates attack a target, in game units (70 units are about 1 meter). 0 = no attack command
+		float teammateAttackDistance = 8000.0f;
+
 		// Duration of teammate selection, in seconds.
 		float teammateSelectionDuration = 8.0f;
 

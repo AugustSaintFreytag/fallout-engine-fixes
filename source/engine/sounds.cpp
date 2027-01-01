@@ -144,15 +144,17 @@ namespace sef::engine {
 	}
 	
 	// Plays interface sound by editor id.
+	// Plays interface sound by editor id at the given volume. Volume 1 is full volume.
 	//
 	// Thread: Main
-	void PlayInterfaceSound(const char* editorId) {
+	void PlayInterfaceSound(const char* editorId, float volume) {
 		constexpr std::uint32_t kSystemSound2DFlags = 0x100 | 0x20 | 0x1;
 		constexpr std::uint32_t kNoSoundId = 0xFFFFFFFF;
 
 		std::uint32_t sound[3] = { kNoSoundId, 0, 0 };
 
 		reinterpret_cast<CreateSoundFunction>(kCreateSoundAddress)(reinterpret_cast<void*>(kAudioAddress), sound, editorId, kSystemSound2DFlags);
+		reinterpret_cast<SetSoundVolumeFunction>(kSetSoundVolumeAddress)(sound, volume);
 		reinterpret_cast<PlaySoundFunction>(kPlaySoundAddress)(sound, 0);
 	}
 

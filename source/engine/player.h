@@ -4,4 +4,6 @@ namespace sef::engine {
 
 	void* GetPlayer();
 
+	bool IsAimingDownSights();
+
 }

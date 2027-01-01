@@ -65,6 +65,20 @@ namespace sef::engine {
 		return isPressed;
 	}
 
+	// Returns true if key or button bound to control is held.
+	//
+	// Thread: Main
+	bool IsControlHeld(int control) {
+		void* inputGlobals = mem::Global<void*>(kInputGlobalsAddress);
+
+		if (!inputGlobals) {
+			return false;
+		}
+
+		bool isHeld = reinterpret_cast<GetControlStateFunction>(kGetControlStateAddress)(inputGlobals, control, kHeldState);
+		return isHeld;
+	}
+
 	// Consumes key press by marking key as held since previous frame.
 	//
 	// Thread: Main

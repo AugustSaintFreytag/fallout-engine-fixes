@@ -8,6 +8,8 @@ namespace sef::engine {
 
 	void* FindAimedTeammate(float maximumDistance);
 
+	void* FindAimedActor(float maximumDistance);
+
 	bool IsAimingAtFeet(void* teammate, const Vector3* aimedPosition);
 
 	bool FindAimedPosition(float maximumDistance, Vector3& aimedPosition);

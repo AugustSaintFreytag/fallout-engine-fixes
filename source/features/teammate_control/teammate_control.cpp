@@ -9,6 +9,7 @@
 #include "engine/sounds.h"
 #include "engine/teammates.h"
 #include "engine/types.h"
+#include "features/teammate_control/teammate_attacking.h"
 #include "features/teammate_control/teammate_command_events.h"
 #include "features/teammate_control/teammate_commands.h"
 #include "features/teammate_control/teammate_prompt.h"
@@ -26,6 +27,9 @@ namespace sef::teammate_control {
 	namespace {
 
 		// Library
+
+		// Volume of sounds for selecting and deselecting teammates, as share of vanilla volume.
+		constexpr float kTeammateSelectionVolume = 0.75f;
 
 		// Previous targets of calls for the no activation sound.
 		//
@@ -65,10 +69,10 @@ namespace sef::teammate_control {
 		// Handles a teammate use key press events for the given teammate and properties.
 		//
 		// Thread: Main
-		void HandleUseKey(void* aimedTeammate, const engine::Vector3* walkablePosition, bool canRoam, bool canToggleEngagement, bool canToggleFollowDistance) {
+		void HandleUseKey(void* aimedTeammate, void* attackTarget, const engine::Vector3* walkablePosition, bool canRoam, bool canToggleEngagement, bool canToggleFollowDistance) {
 			constexpr int kUseControl = 5;
 
-			if (!aimedTeammate && !walkablePosition && !canRoam && !canToggleFollowDistance) {
+			if (!aimedTeammate && !attackTarget && !walkablePosition && !canRoam && !canToggleFollowDistance) {
 				return;
 			}
 
@@ -79,7 +83,15 @@ namespace sef::teammate_control {
 			void* selectedTeammate = GetSelectedTeammate();
 
 			// If selection expired since aim check, there is no teammate left to command.
-			if (!selectedTeammate && (canRoam || walkablePosition || canToggleFollowDistance)) {
+			if (!selectedTeammate && (attackTarget || canRoam || walkablePosition || canToggleFollowDistance)) {
+				return;
+			}
+
+			// If aiming down sights at an actor, let teammate attack.
+			if (attackTarget) {
+				SendTeammateToAttack(selectedTeammate, attackTarget);
+				SelectTeammate(selectedTeammate);
+
 				return;
 			}
 
@@ -116,7 +128,7 @@ namespace sef::teammate_control {
 				}
 			}
 			else {
-				engine::PlayInterfaceSound("UIVATSMove");
+				engine::PlayInterfaceSound("UIVATSMove", kTeammateSelectionVolume);
 				MLOG("Teammate Control: Selected");
 			}
 
@@ -136,7 +148,7 @@ namespace sef::teammate_control {
 			}
 
 			ClearSelectedTeammate();
-			engine::PlayInterfaceSound("UIVATSReady");
+			engine::PlayInterfaceSound("UIVATSReady", kTeammateSelectionVolume);
 
 			MLOG("Teammate Control: Deselected");
 		}
@@ -144,7 +156,12 @@ namespace sef::teammate_control {
 		// Prepares and sets action text for the currently viable teammate control action.
 		//
 		// Thread: Main
-		void PrepareTeammatePrompt(void* aimedTeammate, bool canSendTeammate, bool canRoam, bool canToggleEngagement, bool canToggleFollowDistance) {
+		void PrepareTeammatePrompt(void* aimedTeammate, void* attackTarget, bool canSendTeammate, bool canRoam, bool canToggleEngagement, bool canToggleFollowDistance) {
+			if (attackTarget) {
+				UpdateTeammatePrompt(GetSelectedTeammate(), "Attack");
+				return;
+			}
+
 			if (canToggleFollowDistance) {
 				const char* followDistanceText = "Back Up";
 
@@ -187,7 +204,7 @@ namespace sef::teammate_control {
 			if (aimedTeammate == GetSelectedTeammate()) {
 				actionText = "Wait";
 
-				if (engine::IsTeammateWaiting(aimedTeammate)) {
+				if (engine::IsTeammateWaiting(aimedTeammate) || IsTeammateAttacking(aimedTeammate)) {
 					actionText = "Follow";
 				}
 			}
@@ -216,7 +233,16 @@ namespace sef::teammate_control {
 			void* selectedTeammate = GetSelectedTeammate();
 			engine::Vector3 aimedPosition = {};
 
-			if (!selectedTeammate || !engine::CanCommandTeammate(selectedTeammate) || !engine::FindAimedPosition(commandDistance, aimedPosition)) {
+			if (!selectedTeammate || !engine::CanCommandTeammate(selectedTeammate)) {
+				return noActivationSound;
+			}
+
+			// If aiming down sights at an actor, use key lets teammate attack, skip sound.
+			if (engine::IsAimingDownSights() && engine::FindAimedActor(settings.teammateAttackDistance)) {
+				return nullptr;
+			}
+
+			if (!engine::FindAimedPosition(commandDistance, aimedPosition)) {
 				return noActivationSound;
 			}
 
@@ -273,6 +299,10 @@ namespace sef::teammate_control {
 			MLOG("Error: Could not install roaming hook of teammate control.");
 		}
 
+		if (!InstallAttackingHook()) {
+			MLOG("Error: Could not install attacking hook of teammate control.");
+		}
+
 		if (!InstallActivationSoundHooks()) {
 			MLOG("Error: Could not install activation sound hooks of teammate control.");
 		}
@@ -298,6 +328,7 @@ namespace sef::teammate_control {
 			ClearSelectedTeammate();
 			UpdateControlledTeammate(true);
 			UpdateRoamingTeammates(true);
+			UpdateAttackingTeammates(true);
 			return;
 		}
 
@@ -307,6 +338,7 @@ namespace sef::teammate_control {
 
 		UpdateControlledTeammate(false);
 		UpdateRoamingTeammates(false);
+		UpdateAttackingTeammates(false);
 
 		const bool canUseKeyCommand = CanUseKeyCommand();
 
@@ -319,6 +351,7 @@ namespace sef::teammate_control {
 		}
 
 		void* targetTeammate = nullptr;
+		void* attackTarget = nullptr;
 		engine::Vector3 walkablePosition = {};
 
 		bool canSendTeammate = false;
@@ -330,8 +363,17 @@ namespace sef::teammate_control {
 			targetTeammate = engine::FindAimedTeammate(settings.teammateCommandDistance);
 			void* selectedTeammate = GetSelectedTeammate();
 
+			if (selectedTeammate && engine::IsAimingDownSights()) {
+				// Keep selection while aiming, lining up a distant target takes time.
+				ExtendTeammateSelection();
+
+				if (!targetTeammate && engine::CanCommandTeammate(selectedTeammate)) {
+					attackTarget = engine::FindAimedActor(settings.teammateAttackDistance);
+				}
+			}
+
 			// If a teammate is selected and aim target is not another teammate, try lower section of teammate, then ground.
-			if (selectedTeammate && (!targetTeammate || targetTeammate == selectedTeammate) && engine::CanCommandTeammate(selectedTeammate)) {
+			if (selectedTeammate && !attackTarget && (!targetTeammate || targetTeammate == selectedTeammate) && engine::CanCommandTeammate(selectedTeammate)) {
 				engine::Vector3 aimedPosition = {};
 				bool isAimingAtFeet = false;
 				bool isAimingAtGround = false;
@@ -368,10 +410,10 @@ namespace sef::teammate_control {
 				usablePosition = &walkablePosition;
 			}
 
-			HandleUseKey(targetTeammate, usablePosition, canRoam, canToggleEngagement, canToggleFollowDistance);
+			HandleUseKey(targetTeammate, attackTarget, usablePosition, canRoam, canToggleEngagement, canToggleFollowDistance);
 		}
 
-		PrepareTeammatePrompt(targetTeammate, canSendTeammate, canRoam, canToggleEngagement, canToggleFollowDistance);
+		PrepareTeammatePrompt(targetTeammate, attackTarget, canSendTeammate, canRoam, canToggleEngagement, canToggleFollowDistance);
 	}
 
 }

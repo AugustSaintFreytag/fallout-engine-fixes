@@ -21,6 +21,8 @@ add_library(SaintsEngineFixes SHARED
 	source/engine/sounds.cpp
 	source/engine/tiles.cpp
 
+	source/features/addiction_message/addiction_message.cpp
+
 	source/features/companion_animation_reset/companion_animation_reset.cpp
 
 	source/features/radio_control/radio_keys.cpp

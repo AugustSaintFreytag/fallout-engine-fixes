@@ -11,6 +11,7 @@
 #include "features/recipe_menu_icons/recipe_menu_icons.h"
 #include "features/stats_menu_sounds/knob_hooks.h"
 #include "features/system_keep_awake/system_keep_awake.h"
+#include "features/teammate_command_response/teammate_command_response.h"
 #include "features/teammate_engagement/teammate_engagement.h"
 #include "features/teammate_control/teammate_control.h"
 #include "features/teammate_control/teammate_roaming.h"
@@ -68,6 +69,10 @@ extern "C" {
 
 		if (!sef::companion_animation_reset::InstallCompanionAnimationResetFeature()) {
 			MLOG("Error: Could not install Companion Animation Reset.");
+		}
+
+		if (!sef::teammate_command_response::InstallTeammateCommandResponseFeature()) {
+			MLOG("Error: Could not install all hooks of Teammate Command Response.");
 		}
 
 		if (!sef::teammate_engagement::InstallTeammateEngagementFeature()) {

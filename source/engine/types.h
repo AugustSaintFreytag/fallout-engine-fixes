@@ -20,6 +20,7 @@ namespace sef::engine {
 	// Actors
 
 	using GetScriptVariableFunction = double(__thiscall*)(void* actor, const char* variableName);
+	using SetScriptVariableFunction = bool(__thiscall*)(void* actor, const char* variableName, double value);
 	using ShouldCompanionWheelOpenFunction = bool(__cdecl*)(void* teammate);
 	using GetStartLocationFunction = void*(__thiscall*)(void* extraDataList);
 	using GetStartFormFunction = void*(__thiscall*)(void* actor);

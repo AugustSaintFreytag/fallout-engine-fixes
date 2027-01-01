@@ -70,6 +70,7 @@ namespace sef::config {
 			companions.enableTeammateControl = ReadBool(iniPath, section, "bEnableTeammateControl", companions.enableTeammateControl);
 			companions.teammateCommandDistance = ReadFloat(iniPath, section, "fTeammateCommandDistance", companions.teammateCommandDistance);
 			companions.teammateSelectionDuration = ReadFloat(iniPath, section, "fTeammateSelectionDuration", companions.teammateSelectionDuration);
+			companions.teammateModifierKey = GetPrivateProfileIntA(section, "iTeammateModifierKey", companions.teammateModifierKey, iniPath);
 		}
 
 		void LoadRecipeMenu(const char* iniPath, RecipeMenuSettings& recipeMenu) {

@@ -4,6 +4,8 @@ namespace sef::engine {
 
 	bool WasKeyPressed(int key);
 
+	bool IsKeyHeld(int key);
+
 	bool IsControlPressed(int control);
 
 	void ConsumeKeyPress(int key);

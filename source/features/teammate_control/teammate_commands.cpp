@@ -46,6 +46,47 @@ namespace sef::teammate_control {
 		MLOG("Teammate Control: Wait.");
 	}
 
+	// Toggles the given teammate between aggressive and passive.
+	//
+	// Thread: Main
+	void ToggleTeammateEngagement(void* teammate) {
+		if (engine::IsTeammatePassive(teammate)) {
+			engine::RunTeammateTopic(teammate, "FollowersTacticsCombatAggressive");
+			engine::SetTeammatePassive(teammate, false);
+			DispatchDistantCommandEvent(teammate, TeammateCommand::Aggressive, nullptr);
+
+			MLOG("Teammate Control: Aggressive.");
+
+			return;
+		}
+
+		engine::RunTeammateTopic(teammate, "FollowersTacticsCombatPassive");
+		engine::SetTeammatePassive(teammate, true);
+		DispatchDistantCommandEvent(teammate, TeammateCommand::Passive, nullptr);
+
+		MLOG("Teammate Control: Passive.");
+	}
+
+	// Toggles the given teammate between default and long follow distance.
+	//
+	// Thread: Main
+	void ToggleTeammateFollowDistance(void* teammate) {
+		// Result scripts of both topics set the follow distance variable of teammate.
+		if (engine::IsTeammateFollowingLong(teammate)) {
+			engine::RunTeammateTopic(teammate, "FollowersTacticsDistanceDefault");
+			DispatchDistantCommandEvent(teammate, TeammateCommand::Closer, nullptr);
+
+			MLOG("Teammate Control: Closer.");
+
+			return;
+		}
+
+		engine::RunTeammateTopic(teammate, "FollowersTacticsDistanceLong");
+		DispatchDistantCommandEvent(teammate, TeammateCommand::BackUp, nullptr);
+
+		MLOG("Teammate Control: Back Up.");
+	}
+
 	// Sends the given teammate to wait at the set position.
 	//
 	// Thread: Main

@@ -31,6 +31,7 @@ namespace sef::engine {
 	// Actors
 
 	constexpr std::uintptr_t kGetScriptVariableAddress = 0x8C1740;
+	constexpr std::uintptr_t kSetScriptVariableAddress = 0x8C16C0;
 	constexpr std::uintptr_t kShouldCompanionWheelOpenAddress = 0x754D90;
 	constexpr std::uintptr_t kGetStartLocationAddress = 0x418B70;
 	constexpr std::uintptr_t kGetStartWorldspaceAddress = 0x56AD30;

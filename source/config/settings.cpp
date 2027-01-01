@@ -69,6 +69,7 @@ namespace sef::config {
 			companions.manageTeammateEngagement = ReadBool(iniPath, section, "bManageTeammateEngagement", companions.manageTeammateEngagement);
 			companions.enableTeammateControl = ReadBool(iniPath, section, "bEnableTeammateControl", companions.enableTeammateControl);
 			companions.teammateCommandDistance = ReadFloat(iniPath, section, "fTeammateCommandDistance", companions.teammateCommandDistance);
+			companions.teammateAttackDistance = ReadFloat(iniPath, section, "fTeammateAttackDistance", companions.teammateAttackDistance);
 			companions.teammateSelectionDuration = ReadFloat(iniPath, section, "fTeammateSelectionDuration", companions.teammateSelectionDuration);
 			companions.teammateModifierKey = GetPrivateProfileIntA(section, "iTeammateModifierKey", companions.teammateModifierKey, iniPath);
 			companions.teammateCommandResponseCooldown = ReadFloat(iniPath, section, "fTeammateCommandResponseCooldown", companions.teammateCommandResponseCooldown);

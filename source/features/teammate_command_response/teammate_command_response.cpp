@@ -27,19 +27,32 @@ namespace sef::teammate_command_response {
 		//
 		// Thread: Main
 		bool CanPlayCommandResponse(void* teammate, void* topic) {
-			const float responseCooldown = config::Get().companions.teammateCommandResponseCooldown;
+			const config::CompanionSettings& companions = config::Get().companions;
 
 			const std::uint32_t teammateFormId = mem::Field<std::uint32_t>(teammate, engine::kFormIdOffset);
 			const std::uint32_t topicFormId = mem::Field<std::uint32_t>(topic, engine::kFormIdOffset);
-			const auto previousResponse = g_previousResponseTimes.find({ teammateFormId, topicFormId });
+			const auto currentTime = std::chrono::steady_clock::now();
 
-			// First response to a command always plays.
-			if (previousResponse == g_previousResponseTimes.end()) {
-				return true;
+			for (const auto& [responseFormIds, responseTime] : g_previousResponseTimes) {
+				const auto [responseTeammateFormId, responseTopicFormId] = responseFormIds;
+
+				if (responseTeammateFormId != teammateFormId) {
+					continue;
+				}
+
+				// If command responses do not share a cooldown, only previous response to same topic matters.
+				if (!companions.teammateCommandResponsesShareCooldown && responseTopicFormId != topicFormId) {
+					continue;
+				}
+
+				const std::chrono::duration<float> timeSinceResponse = currentTime - responseTime;
+
+				if (timeSinceResponse.count() < companions.teammateCommandResponseCooldown) {
+					return false;
+				}
 			}
 
-			const std::chrono::duration<float> timeSinceResponse = std::chrono::steady_clock::now() - previousResponse->second;
-			return timeSinceResponse.count() >= responseCooldown;
+			return true;
 		}
 
 		// Plays the topic response of a companion wheel command, unless response is on cooldown.

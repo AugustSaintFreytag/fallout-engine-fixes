@@ -10,6 +10,7 @@ namespace sef::engine {
 
 	namespace {
 
+		constexpr int kHeldState = 0;
 		constexpr int kPressedState = 1;
 
 	}
@@ -30,6 +31,24 @@ namespace sef::engine {
 
 		bool wasPressed = reinterpret_cast<GetKeyStateFunction>(kGetKeyStateAddress)(inputGlobals, key, kPressedState);
 		return wasPressed;
+	}
+
+	// Returns true if keyboard key is held. Key 0 returns false.
+	//
+	// Thread: Main
+	bool IsKeyHeld(int key) {
+		if (key <= 0) {
+			return false;
+		}
+
+		void* inputGlobals = mem::Global<void*>(kInputGlobalsAddress);
+
+		if (!inputGlobals) {
+			return false;
+		}
+
+		bool isHeld = reinterpret_cast<GetKeyStateFunction>(kGetKeyStateAddress)(inputGlobals, key, kHeldState);
+		return isHeld;
 	}
 
 	// Returns true if key or button bound to control was pressed this frame.

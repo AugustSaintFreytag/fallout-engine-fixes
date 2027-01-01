@@ -187,7 +187,7 @@ namespace sef::pool_sound_selection {
 			return false;
 		}
 
-		MLOG("Pool Sound Selection: Hooks installe.");
+		MLOG("Pool Sound Selection: Hooks installed.");
 		return true;
 	}
 

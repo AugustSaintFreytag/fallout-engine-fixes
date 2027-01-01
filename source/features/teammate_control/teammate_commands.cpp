@@ -3,6 +3,7 @@
 #include "engine/addresses.h"
 #include "engine/forms.h"
 #include "engine/teammates.h"
+#include "features/teammate_command_response/teammate_command_response.h"
 #include "features/teammate_control/teammate_command_events.h"
 #include "features/teammate_control/teammate_roaming.h"
 #include "utils/log.h"
@@ -32,7 +33,7 @@ namespace sef::teammate_control {
 	// Thread: Main
 	void ToggleTeammateWaiting(void* teammate) {
 		if (engine::IsTeammateWaiting(teammate)) {
-			engine::RunTeammateTopic(teammate, "FollowersLetsGo");
+			teammate_command_response::RunCommandTopic(teammate, "FollowersLetsGo");
 			DispatchDistantCommandEvent(teammate, TeammateCommand::Follow, nullptr);
 			
 			MLOG("Teammate Control: Follow.");
@@ -40,7 +41,7 @@ namespace sef::teammate_control {
 			return;
 		}
 
-		engine::RunTeammateTopic(teammate, "FollowersWait");
+		teammate_command_response::RunCommandTopic(teammate, "FollowersWait");
 		DispatchDistantCommandEvent(teammate, TeammateCommand::Wait, nullptr);
 		
 		MLOG("Teammate Control: Wait.");
@@ -51,7 +52,7 @@ namespace sef::teammate_control {
 	// Thread: Main
 	void ToggleTeammateEngagement(void* teammate) {
 		if (engine::IsTeammatePassive(teammate)) {
-			engine::RunTeammateTopic(teammate, "FollowersTacticsCombatAggressive");
+			teammate_command_response::RunCommandTopic(teammate, "FollowersTacticsCombatAggressive");
 			engine::SetTeammatePassive(teammate, false);
 			DispatchDistantCommandEvent(teammate, TeammateCommand::Aggressive, nullptr);
 
@@ -60,7 +61,7 @@ namespace sef::teammate_control {
 			return;
 		}
 
-		engine::RunTeammateTopic(teammate, "FollowersTacticsCombatPassive");
+		teammate_command_response::RunCommandTopic(teammate, "FollowersTacticsCombatPassive");
 		engine::SetTeammatePassive(teammate, true);
 		DispatchDistantCommandEvent(teammate, TeammateCommand::Passive, nullptr);
 
@@ -73,7 +74,7 @@ namespace sef::teammate_control {
 	void ToggleTeammateFollowDistance(void* teammate) {
 		// Result scripts of both topics set the follow distance variable of teammate.
 		if (engine::IsTeammateFollowingLong(teammate)) {
-			engine::RunTeammateTopic(teammate, "FollowersTacticsDistanceDefault");
+			teammate_command_response::RunCommandTopic(teammate, "FollowersTacticsDistanceDefault");
 			DispatchDistantCommandEvent(teammate, TeammateCommand::Closer, nullptr);
 
 			MLOG("Teammate Control: Closer.");
@@ -81,7 +82,7 @@ namespace sef::teammate_control {
 			return;
 		}
 
-		engine::RunTeammateTopic(teammate, "FollowersTacticsDistanceLong");
+		teammate_command_response::RunCommandTopic(teammate, "FollowersTacticsDistanceLong");
 		DispatchDistantCommandEvent(teammate, TeammateCommand::BackUp, nullptr);
 
 		MLOG("Teammate Control: Back Up.");
@@ -92,7 +93,7 @@ namespace sef::teammate_control {
 	// Thread: Main
 	void SendTeammateToPosition(void* teammate, const engine::Vector3& position) {
 		if (!engine::IsTeammateWaiting(teammate)) {
-			engine::RunTeammateTopic(teammate, "FollowersWait");
+			teammate_command_response::RunCommandTopic(teammate, "FollowersWait");
 		}
 
 		g_controlledTeammateFormId = mem::Field<std::uint32_t>(teammate, engine::kFormIdOffset);
@@ -107,7 +108,7 @@ namespace sef::teammate_control {
 	// Thread: Main
 	void RoamTeammate(void* teammate) {
 		if (!engine::IsTeammateWaiting(teammate)) {
-			engine::RunTeammateTopic(teammate, "FollowersWait");
+			teammate_command_response::RunCommandTopic(teammate, "FollowersWait");
 		}
 
 		g_controlledTeammateFormId = mem::Field<std::uint32_t>(teammate, engine::kFormIdOffset);

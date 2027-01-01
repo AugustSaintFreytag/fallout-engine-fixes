@@ -160,17 +160,9 @@ namespace sef::engine {
 	// Will play associated voice lines and run result scripts if set.
 	//
 	// Thread: Main
-	void RunTeammateTopic(void* teammate, const char* topicEditorId) {
-		constexpr std::uint8_t kTopicType = 0x45;
-
+	void RunTeammateTopic(void* teammate, void* topic, bool shouldPlayResponse) {
 		constexpr std::size_t kCompanionWheelMenuSize = 0x100;
 		constexpr std::uint32_t kNoSoundId = 0xFFFFFFFF;
-
-		void* topic = reinterpret_cast<FindFormFunction>(kLookupByEditorIdAddress)(topicEditorId);
-
-		if (!topic || mem::Field<std::uint8_t>(topic, kFormTypeOffset) != kTopicType) {
-			return;
-		}
 
 		// Both topic functions belong to companion wheel, but only use teammate, sound, and subtitle fields of companion wheel menu.
 		// Empty stand-in menu runs both functions without opening companion wheel.
@@ -179,7 +171,10 @@ namespace sef::engine {
 		mem::Field<void*>(companionWheelMenu, kWheelTeammateOffset) = teammate;
 		mem::Field<std::uint32_t>(companionWheelMenu, kWheelSoundOffset) = kNoSoundId;
 
-		reinterpret_cast<WheelTopicFunction>(kPlayTopicResponseAddress)(companionWheelMenu, topic);
+		if (shouldPlayResponse) {
+			reinterpret_cast<WheelTopicFunction>(kPlayTopicResponseAddress)(companionWheelMenu, topic);
+		}
+
 		reinterpret_cast<WheelTopicFunction>(kRunTopicResultScriptsAddress)(companionWheelMenu, topic);
 	}
 

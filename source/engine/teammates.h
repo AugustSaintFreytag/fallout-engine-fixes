@@ -30,6 +30,6 @@ namespace sef::engine {
 
 	bool SetTeammateWaitPosition(void* teammate, const Vector3& position);
 
-	void RunTeammateTopic(void* teammate, const char* topicEditorId);
+	void RunTeammateTopic(void* teammate, void* topic, bool shouldPlayResponse);
 
 }

@@ -179,6 +179,9 @@ namespace sef::engine {
 
 	// Calls
 
+	// Companion wheel calls for follow distance, aggressive and passive, ranged and melee, wait and follow, and trade.
+	constexpr std::uintptr_t kPlayTopicResponseCallAddresses[] = { 0x75611A, 0x75615F, 0x756206, 0x756247, 0x756317, 0x75635C, 0x7563FA, 0x75643F, 0x75691A };
+
 	constexpr std::uintptr_t kPlayerUpdateCallAddress = 0x940C78;
 	constexpr std::uintptr_t kInitDefaultWornCallAddress = 0x75B975;
 	constexpr std::uintptr_t kInitDefaultWornAddress = 0x5F9E00;

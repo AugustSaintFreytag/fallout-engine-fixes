@@ -71,6 +71,8 @@ namespace sef::config {
 			companions.teammateCommandDistance = ReadFloat(iniPath, section, "fTeammateCommandDistance", companions.teammateCommandDistance);
 			companions.teammateSelectionDuration = ReadFloat(iniPath, section, "fTeammateSelectionDuration", companions.teammateSelectionDuration);
 			companions.teammateModifierKey = GetPrivateProfileIntA(section, "iTeammateModifierKey", companions.teammateModifierKey, iniPath);
+			companions.teammateCommandResponseCooldown = ReadFloat(iniPath, section, "fTeammateCommandResponseCooldown", companions.teammateCommandResponseCooldown);
+			companions.teammateCommandResponsesShareCooldown = ReadBool(iniPath, section, "bTeammateCommandResponsesShareCooldown", companions.teammateCommandResponsesShareCooldown);
 		}
 
 		void LoadRecipeMenu(const char* iniPath, RecipeMenuSettings& recipeMenu) {

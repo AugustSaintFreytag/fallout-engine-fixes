@@ -71,6 +71,12 @@ namespace sef::config {
 
 		// Key to hold for alternative teammate commands, as scan code. 42 = Left Shift, 0 = no key
 		int teammateModifierKey = 42;
+
+		// Cooldown for teammate voice line responses on commands, in seconds. 0 = vanilla
+		float teammateCommandResponseCooldown = 30.0f;
+
+		// Lets all command responses of a teammate share one cooldown.
+		bool teammateCommandResponsesShareCooldown = true;
 	};
 
 	// Recipe Menu

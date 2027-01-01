@@ -13,6 +13,7 @@
 #include "features/system_keep_awake/system_keep_awake.h"
 #include "features/teammate_command_response/teammate_command_response.h"
 #include "features/teammate_engagement/teammate_engagement.h"
+#include "features/teammate_control/teammate_attacking.h"
 #include "features/teammate_control/teammate_control.h"
 #include "features/teammate_control/teammate_roaming.h"
 #include "features/video_device_recovery/video_device_recovery.h"
@@ -115,6 +116,10 @@ extern "C" {
 			// Script commands and forms are only available once game data is loaded.
 			if (message->type == NVSEMessagingInterface::kMessage_DeferredInit && !sef::teammate_control::PrepareRoamingScripts(scriptInterface)) {
 				MLOG("Error: Could not compile roaming scripts of Teammate Control.");
+			}
+
+			if (message->type == NVSEMessagingInterface::kMessage_DeferredInit && !sef::teammate_control::PrepareAttackingScript(scriptInterface)) {
+				MLOG("Error: Could not compile attacking script of Teammate Control.");
 			}
 
 			sef::system_keep_awake::HandleMainLoopMessage(message);

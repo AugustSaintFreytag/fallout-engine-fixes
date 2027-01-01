@@ -48,6 +48,7 @@ add_library(SaintsEngineFixes SHARED
 
 	source/features/teammate_engagement/teammate_engagement.cpp
 
+	source/features/teammate_control/teammate_attacking.cpp
 	source/features/teammate_control/teammate_command_events.cpp
 	source/features/teammate_control/teammate_commands.cpp
 	source/features/teammate_control/teammate_control.cpp

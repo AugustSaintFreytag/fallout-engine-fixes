@@ -3,6 +3,7 @@
 #include "nvse/nvse_minimal.h"
 
 #include "config/settings.h"
+#include "features/addiction_message/addiction_message.h"
 #include "features/companion_animation_reset/companion_animation_reset.h"
 #include "features/radio_control/radio_keys.h"
 #include "features/recipe_menu_icons/recipe_menu_icons.h"
@@ -64,6 +65,10 @@ extern "C" {
 
 		if (!sef::companion_animation_reset::InstallCompanionAnimationResetFeature()) {
 			MLOG("Error: Could not install Companion Animation Reset.");
+		}
+
+		if (!sef::addiction_message::InstallAddictionMessageFeature()) {
+			MLOG("Error: Could not install Addiction Message.");
 		}
 
 		const auto* scriptInterface = static_cast<const NVSEScriptInterface*>(nvse->QueryInterface(kInterface_Script));

@@ -73,7 +73,10 @@ namespace sef::config {
 		int teammateModifierKey = 42;
 
 		// Cooldown for teammate voice line responses on commands, in seconds. 0 = vanilla
-		float teammateCommandResponseCooldown = 300.0f;
+		float teammateCommandResponseCooldown = 30.0f;
+
+		// Lets all command responses of a teammate share one cooldown.
+		bool teammateCommandResponsesShareCooldown = true;
 	};
 
 	// Recipe Menu

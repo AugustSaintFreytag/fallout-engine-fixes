@@ -65,7 +65,7 @@ namespace sef::teammate_control {
 		// Handles a teammate use key press events for the given teammate and properties.
 		//
 		// Thread: Main
-		void HandleUseKey(void* aimedTeammate, const engine::Vector3* walkablePosition, bool canRoam) {
+		void HandleUseKey(void* aimedTeammate, const engine::Vector3* walkablePosition, bool canRoam, bool canToggleEngagement) {
 			constexpr int kUseControl = 5;
 
 			if (!aimedTeammate && !walkablePosition && !canRoam) {
@@ -100,7 +100,12 @@ namespace sef::teammate_control {
 			}
 
 			if (aimedTeammate == selectedTeammate) {
-				ToggleTeammateWaiting(aimedTeammate);
+				if (canToggleEngagement) {
+					ToggleTeammateEngagement(aimedTeammate);
+				}
+				else {
+					ToggleTeammateWaiting(aimedTeammate);
+				}
 			}
 			else {
 				engine::PlayInterfaceSound("UIVATSMove");
@@ -131,7 +136,7 @@ namespace sef::teammate_control {
 		// Prepares and sets action text for the currently viable teammate control action.
 		//
 		// Thread: Main
-		void PrepareTeammatePrompt(void* aimedTeammate, bool canSendTeammate, bool canRoam) {
+		void PrepareTeammatePrompt(void* aimedTeammate, bool canSendTeammate, bool canRoam, bool canToggleEngagement) {
 			if (canRoam) {
 				UpdateTeammatePrompt(GetSelectedTeammate(), "Roam");
 				return;
@@ -144,6 +149,17 @@ namespace sef::teammate_control {
 
 			if (!aimedTeammate) {
 				UpdateTeammatePrompt(nullptr, nullptr);
+				return;
+			}
+
+			if (canToggleEngagement) {
+				const char* engagementText = "Passive";
+
+				if (engine::IsTeammatePassive(aimedTeammate)) {
+					engagementText = "Aggressive";
+				}
+
+				UpdateTeammatePrompt(aimedTeammate, engagementText);
 				return;
 			}
 
@@ -282,6 +298,7 @@ namespace sef::teammate_control {
 
 		bool canSendTeammate = false;
 		bool canRoam = false;
+		bool canToggleEngagement = false;
 
 		if (canUseKeyCommand) {
 			targetTeammate = engine::FindAimedTeammate(settings.teammateCommandDistance);
@@ -306,6 +323,9 @@ namespace sef::teammate_control {
 
 				// If teammate already roams, feet count as ground, sending teammate to wait where they stand.
 				canSendTeammate = canSendTeammate && !canRoam && engine::FindWalkablePosition(aimedPosition, walkablePosition);
+
+				// If modifier key is held while aiming at body of selected teammate, use key toggles engagement.
+				canToggleEngagement = targetTeammate && !isAimingAtFeet && engine::IsKeyHeld(settings.teammateModifierKey) && engine::HasTeammateEngagement(selectedTeammate);
 			}
 		}
 
@@ -316,10 +336,10 @@ namespace sef::teammate_control {
 				usablePosition = &walkablePosition;
 			}
 
-			HandleUseKey(targetTeammate, usablePosition, canRoam);
+			HandleUseKey(targetTeammate, usablePosition, canRoam, canToggleEngagement);
 		}
 
-		PrepareTeammatePrompt(targetTeammate, canSendTeammate, canRoam);
+		PrepareTeammatePrompt(targetTeammate, canSendTeammate, canRoam, canToggleEngagement);
 	}
 
 }

@@ -10,9 +10,13 @@ namespace sef::teammate_control {
 		Go = 2,
 		Attack = 3,
 		Roam = 4,
+		Aggressive = 5,
+		Passive = 6,
 	};
 
 	void ToggleTeammateWaiting(void* teammate);
+
+	void ToggleTeammateEngagement(void* teammate);
 
 	void SendTeammateToPosition(void* teammate, const engine::Vector3& position);
 

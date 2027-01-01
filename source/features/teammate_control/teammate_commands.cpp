@@ -46,6 +46,27 @@ namespace sef::teammate_control {
 		MLOG("Teammate Control: Wait.");
 	}
 
+	// Toggles the given teammate between aggressive and passive.
+	//
+	// Thread: Main
+	void ToggleTeammateEngagement(void* teammate) {
+		if (engine::IsTeammatePassive(teammate)) {
+			engine::RunTeammateTopic(teammate, "FollowersTacticsCombatAggressive");
+			engine::SetTeammatePassive(teammate, false);
+			DispatchDistantCommandEvent(teammate, TeammateCommand::Aggressive, nullptr);
+
+			MLOG("Teammate Control: Aggressive.");
+
+			return;
+		}
+
+		engine::RunTeammateTopic(teammate, "FollowersTacticsCombatPassive");
+		engine::SetTeammatePassive(teammate, true);
+		DispatchDistantCommandEvent(teammate, TeammateCommand::Passive, nullptr);
+
+		MLOG("Teammate Control: Passive.");
+	}
+
 	// Sends the given teammate to wait at the set position.
 	//
 	// Thread: Main

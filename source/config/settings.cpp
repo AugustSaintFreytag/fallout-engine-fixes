@@ -34,26 +34,27 @@ namespace sef::config {
 
 		void LoadPower(const char* iniPath, PowerSettings& power) {
 			const char* section = "Power";
-
 			power.keepSystemAwake = ReadBool(iniPath, section, "bKeepSystemAwake", power.keepSystemAwake);
 		}
 
 		void LoadRenderer(const char* iniPath, RendererSettings& renderer) {
 			const char* section = "Renderer";
-
 			renderer.fixVideoDeviceRecovery = ReadBool(iniPath, section, "bFixVideoDeviceRecovery", renderer.fixVideoDeviceRecovery);
 		}
 
 		void LoadCompanions(const char* iniPath, CompanionSettings& companions) {
 			const char* section = "Companions";
-
 			companions.skipUnchangedEquipmentReset = ReadBool(iniPath, section, "bSkipUnchangedEquipmentReset", companions.skipUnchangedEquipmentReset);
 		}
 
 		void LoadRecipeMenu(const char* iniPath, RecipeMenuSettings& recipeMenu) {
 			const char* section = "Recipe Menu";
-
 			recipeMenu.updateIconsBeforeDraw = ReadBool(iniPath, section, "bUpdateIconsBeforeDraw", recipeMenu.updateIconsBeforeDraw);
+		}
+
+		void LoadAddiction(const char* iniPath, AddictionSettings& addiction) {
+			const char* section = "Addiction";
+			addiction.skipRepeatAddictionMessage = ReadBool(iniPath, section, "bSkipRepeatAddictionMessage", addiction.skipRepeatAddictionMessage);
 		}
 
 	}
@@ -70,6 +71,7 @@ namespace sef::config {
 		LoadRenderer(iniPath.c_str(), g_settings.renderer);
 		LoadCompanions(iniPath.c_str(), g_settings.companions);
 		LoadRecipeMenu(iniPath.c_str(), g_settings.recipeMenu);
+		LoadAddiction(iniPath.c_str(), g_settings.addiction);
 	}
 
 	// Thread: Any

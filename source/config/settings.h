@@ -63,6 +63,13 @@ namespace sef::config {
 		bool updateIconsBeforeDraw = true;
 	};
 
+	// Addiction
+
+	struct AddictionSettings {
+		// Skip addiction message and sound if player already has same withdrawal. 0 = vanilla
+		bool skipRepeatAddictionMessage = true;
+	};
+
 	// Settings
 
 	struct Settings {
@@ -72,6 +79,7 @@ namespace sef::config {
 		RendererSettings renderer;
 		CompanionSettings companions;
 		RecipeMenuSettings recipeMenu;
+		AddictionSettings addiction;
 	};
 
 	// Access

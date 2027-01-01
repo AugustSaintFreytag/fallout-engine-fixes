@@ -37,6 +37,10 @@ namespace sef::engine {
 	using GetCurrentPackageFunction = void*(__thiscall*)(void* process);
 	using GetEquippedItemFunction = void*(__thiscall*)(void* process);
 
+	// Combat
+
+	using CheckShouldFleeFunction = bool(__thiscall*)(void* combatState);
+
 	// Sounds
 
 	using CreateSoundFunction = void(__thiscall*)(void* audio, void* sound, const char* editorId, std::uint32_t flags);

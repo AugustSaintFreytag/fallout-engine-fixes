@@ -24,6 +24,10 @@ namespace sef::engine {
 
 	void SetTeammatePassive(void* teammate, bool isPassive);
 
+	bool HasTeammateFollowDistance(void* teammate);
+
+	bool IsTeammateFollowingLong(void* teammate);
+
 	bool SetTeammateWaitPosition(void* teammate, const Vector3& position);
 
 	void RunTeammateTopic(void* teammate, const char* topicEditorId);

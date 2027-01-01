@@ -67,6 +67,26 @@ namespace sef::teammate_control {
 		MLOG("Teammate Control: Passive.");
 	}
 
+	// Toggles the given teammate between default and long follow distance.
+	//
+	// Thread: Main
+	void ToggleTeammateFollowDistance(void* teammate) {
+		// Result scripts of both topics set the follow distance variable of teammate.
+		if (engine::IsTeammateFollowingLong(teammate)) {
+			engine::RunTeammateTopic(teammate, "FollowersTacticsDistanceDefault");
+			DispatchDistantCommandEvent(teammate, TeammateCommand::Closer, nullptr);
+
+			MLOG("Teammate Control: Closer.");
+
+			return;
+		}
+
+		engine::RunTeammateTopic(teammate, "FollowersTacticsDistanceLong");
+		DispatchDistantCommandEvent(teammate, TeammateCommand::BackUp, nullptr);
+
+		MLOG("Teammate Control: Back Up.");
+	}
+
 	// Sends the given teammate to wait at the set position.
 	//
 	// Thread: Main

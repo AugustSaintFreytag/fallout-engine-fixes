@@ -92,6 +92,21 @@ namespace sef::engine {
 		reinterpret_cast<SetScriptVariableFunction>(kSetScriptVariableAddress)(teammate, "FollowerSwitchAggressive", aggressiveValue);
 	}
 
+	// Returns true if follow distance of the given teammate can be switched between default and long.
+	//
+	// Thread: Main
+	bool HasTeammateFollowDistance(void* teammate) {
+		// Engine returns -1 if the variable doesn't exist, e.g. for some modded teammates.
+		return reinterpret_cast<GetScriptVariableFunction>(kGetScriptVariableAddress)(teammate, "IsFollowingLong") >= 0.0;
+	}
+
+	// Returns true if the given teammate is following at long distance.
+	//
+	// Thread: Main
+	bool IsTeammateFollowingLong(void* teammate) {
+		return reinterpret_cast<GetScriptVariableFunction>(kGetScriptVariableAddress)(teammate, "IsFollowingLong") == 1.0;
+	}
+
 	// Sets the wait position of the given teammate. 
 	// Returns false if wait package of teammate is not running.
 	//

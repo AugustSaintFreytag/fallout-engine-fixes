@@ -12,11 +12,15 @@ namespace sef::teammate_control {
 		Roam = 4,
 		Aggressive = 5,
 		Passive = 6,
+		Closer = 7,
+		BackUp = 8,
 	};
 
 	void ToggleTeammateWaiting(void* teammate);
 
 	void ToggleTeammateEngagement(void* teammate);
+
+	void ToggleTeammateFollowDistance(void* teammate);
 
 	void SendTeammateToPosition(void* teammate, const engine::Vector3& position);
 

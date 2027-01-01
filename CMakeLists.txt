@@ -15,6 +15,7 @@ add_library(SaintsEngineFixes SHARED
 	source/config/stewie_hotkeys.cpp
 
 	source/engine/equipment.cpp
+	source/engine/files.cpp
 	source/engine/input.cpp
 	source/engine/player.cpp
 	source/engine/radio.cpp
@@ -23,7 +24,12 @@ add_library(SaintsEngineFixes SHARED
 
 	source/features/addiction_message/addiction_message.cpp
 
+	source/features/cache_size_tracking/cache_size_tracking.cpp
+
 	source/features/companion_animation_reset/companion_animation_reset.cpp
+
+	source/features/pool_sound_selection/file_selection.cpp
+	source/features/pool_sound_selection/pool_sound_selection.cpp
 
 	source/features/radio_control/radio_keys.cpp
 

@@ -57,6 +57,19 @@ namespace sef::config {
 			addiction.skipRepeatAddictionMessage = ReadBool(iniPath, section, "bSkipRepeatAddictionMessage", addiction.skipRepeatAddictionMessage);
 		}
 
+		void LoadAudioCache(const char* iniPath, AudioCacheSettings& audioCache) {
+			const char* section = "Audio Cache";
+			audioCache.fixCacheSizeTracking = ReadBool(iniPath, section, "bFixCacheSizeTracking", audioCache.fixCacheSizeTracking);
+		}
+
+		void LoadPoolSoundSelection(const char* iniPath, PoolSoundSelectionSettings& poolSoundSelection) {
+			const char* section = "Pool Sound Selection";
+
+			poolSoundSelection.skipCachingMissingSounds = ReadBool(iniPath, section, "bSkipCachingMissingSounds", poolSoundSelection.skipCachingMissingSounds);
+			poolSoundSelection.preventImmediateRepeat = ReadBool(iniPath, section, "bPreventImmediateRepeat", poolSoundSelection.preventImmediateRepeat);
+			poolSoundSelection.maxNumberOfPreloadedFiles = GetPrivateProfileIntA(section, "iMaxNumberOfPreloadedFiles", poolSoundSelection.maxNumberOfPreloadedFiles, iniPath);
+		}
+
 	}
 
 	// Loads config from path, keeping default settings for missing keys.
@@ -72,6 +85,8 @@ namespace sef::config {
 		LoadCompanions(iniPath.c_str(), g_settings.companions);
 		LoadRecipeMenu(iniPath.c_str(), g_settings.recipeMenu);
 		LoadAddiction(iniPath.c_str(), g_settings.addiction);
+		LoadPoolSoundSelection(iniPath.c_str(), g_settings.poolSoundSelection);
+		LoadAudioCache(iniPath.c_str(), g_settings.audioCache);
 	}
 
 	// Thread: Any

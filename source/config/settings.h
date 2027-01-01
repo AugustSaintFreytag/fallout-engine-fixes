@@ -70,6 +70,28 @@ namespace sef::config {
 		bool skipRepeatAddictionMessage = true;
 	};
 
+	// Pool Sound Selection
+
+	struct PoolSoundSelectionSettings {
+		// Keep sounds without sound file out of audio cache. 0 = vanilla
+		// Prevents one missing sound file from replacing all pool sounds.
+		bool skipCachingMissingSounds = true;
+
+		// Keep a single record history of picked sounds in a pool, avoid playing the same alternate twice in a row. 0 = vanilla
+		bool preventImmediateRepeat = true;
+
+		// Maximum number of sound files in a pool to preload at once. 0 = no preload
+		int maxNumberOfPreloadedFiles = 6;
+	};
+
+	// Audio Cache
+
+	struct AudioCacheSettings {
+		// Keep size count of audio cache correct when sounds are removed from audio cache. 0 = vanilla
+		// Prevents audio cache from emptying itself on every new sound.
+		bool fixCacheSizeTracking = true;
+	};
+
 	// Settings
 
 	struct Settings {
@@ -80,6 +102,8 @@ namespace sef::config {
 		CompanionSettings companions;
 		RecipeMenuSettings recipeMenu;
 		AddictionSettings addiction;
+		PoolSoundSelectionSettings poolSoundSelection;
+		AudioCacheSettings audioCache;
 	};
 
 	// Access

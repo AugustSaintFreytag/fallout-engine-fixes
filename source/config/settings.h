@@ -54,6 +54,32 @@ namespace sef::config {
 		// Skip equipment reset of companion (creatures only) after trade, if weapon and ammo are unchanged. 0 = vanilla
 		// Fixes unwanted movement after exchanging items (e.g. Mr. Handy rotating their arms back and forth).
 		bool skipUnchangedEquipmentReset = true;
+
+		// Overhauls passivity of teammates in combat to be more practically useful. 0 = vanilla
+		// In vanilla, "aggressive" means the teammate attacks any living being on sight, "passive" means the teammate starts attacking as soon as combat begins.
+		// With engagement management enabled, "aggressive" means the teammate joins combat if initiated, "passive" means the teammate will not enagage in combat at all and flee if necessary.
+		bool manageTeammateEngagement = true;
+
+		// Command teammates from distance by pointing and interacting. 0 = vanilla
+		bool enableTeammateControl = true;
+
+		// Maximum distance to point at teammate or ground, in game units (70 units are about 1 meter).
+		float teammateCommandDistance = 2100.0f;
+
+		// Maximum distance to let teammates attack a target, in game units (70 units are about 1 meter). 0 = no attack command
+		float teammateAttackDistance = 8000.0f;
+
+		// Duration of teammate selection, in seconds.
+		float teammateSelectionDuration = 8.0f;
+
+		// Key to hold for alternative teammate commands, as scan code. 42 = Left Shift, 0 = no key
+		int teammateModifierKey = 42;
+
+		// Cooldown for teammate voice line responses on commands, in seconds. 0 = vanilla
+		float teammateCommandResponseCooldown = 30.0f;
+
+		// Lets all command responses of a teammate share one cooldown.
+		bool teammateCommandResponsesShareCooldown = true;
 	};
 
 	// Recipe Menu

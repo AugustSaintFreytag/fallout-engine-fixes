@@ -20,5 +20,7 @@ namespace sef::engine {
 	void SetSoundFilePath(void* sound, const char* filePath);
 
 	void QueueSoundPreload(void* sourceSound, const char* filePath);
+	
+	void PlayInterfaceSound(const char* editorId, float volume);
 
 }

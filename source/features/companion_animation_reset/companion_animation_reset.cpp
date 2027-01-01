@@ -1,7 +1,9 @@
 #include "features/companion_animation_reset/companion_animation_reset.h"
 
 #include "config/settings.h"
+#include "engine/addresses.h"
 #include "engine/equipment.h"
+#include "engine/types.h"
 #include "utils/log.h"
 #include "utils/memory.h"
 
@@ -10,6 +12,8 @@
 namespace sef::companion_animation_reset {
 
 	namespace {
+
+		// Library
 
 		// Returns true if equipment reset would change equipped weapon or ammo of creature.
 		//
@@ -33,9 +37,6 @@ namespace sef::companion_animation_reset {
 		//
 		// Thread: Main
 		void __fastcall ResetCreatureEquipment(void* baseForm, void* /*unusedEdx*/, void* creature, std::uint32_t equipArmor, std::uint32_t equipWeapon, std::uint32_t allowChanges) {
-			using InitDefaultWornFunction = void(__thiscall*)(void* baseForm, void* creature, std::uint32_t equipArmor, std::uint32_t equipWeapon, std::uint32_t allowChanges);
-			constexpr std::uintptr_t kInitDefaultWornAddress = 0x5F9E00;
-
 			// If no equipment reset is needed, skip reset to keep creature animations from restarting.
 			if (!IsEquipmentResetNeeded(creature)) {
 				MLOG("Companion Animation Reset: Skipped.");
@@ -44,7 +45,7 @@ namespace sef::companion_animation_reset {
 			}
 
 			MLOG("Companion Animation Reset: Equipment changed.");
-			reinterpret_cast<InitDefaultWornFunction>(kInitDefaultWornAddress)(baseForm, creature, equipArmor, equipWeapon, allowChanges);
+			reinterpret_cast<engine::InitDefaultWornFunction>(engine::kInitDefaultWornAddress)(baseForm, creature, equipArmor, equipWeapon, allowChanges);
 		}
 
 	}
@@ -53,8 +54,6 @@ namespace sef::companion_animation_reset {
 	//
 	// Thread: Main
 	bool InstallCompanionAnimationResetFeature() {
-		constexpr std::uintptr_t kInitDefaultWornCallAddress = 0x75B975;
-
 		// call 5F9E00h
 		constexpr std::uint8_t kInitDefaultWornCallBytes[] = { 0xE8, 0x86, 0xE4, 0xE9, 0xFF };
 
@@ -63,7 +62,7 @@ namespace sef::companion_animation_reset {
 			return true;
 		}
 
-		if (!mem::ReplaceWithCall(kInitDefaultWornCallAddress, kInitDefaultWornCallBytes, sizeof(kInitDefaultWornCallBytes), reinterpret_cast<void*>(&ResetCreatureEquipment))) {
+		if (!mem::ReplaceWithCall(engine::kInitDefaultWornCallAddress, kInitDefaultWornCallBytes, sizeof(kInitDefaultWornCallBytes), reinterpret_cast<void*>(&ResetCreatureEquipment))) {
 			MLOG("Companion Animation Reset: Failed, could not find call.");
 			return false;
 		}

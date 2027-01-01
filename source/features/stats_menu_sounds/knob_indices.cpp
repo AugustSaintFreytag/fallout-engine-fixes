@@ -1,6 +1,7 @@
 #include "features/stats_menu_sounds/knob_indices.h"
 
 #include "config/settings.h"
+#include "engine/addresses.h"
 #include "engine/tiles.h"
 #include "utils/memory.h"
 
@@ -27,13 +28,12 @@ namespace sef::stats_menu_sounds {
 	//
 	// Thread: Main
 	std::uint32_t* GetLastKnobIndexAddress(KnobGroup knobGroup) {
-		constexpr std::uintptr_t kVanillaLastKnobIndexAddress = 0x11DAD60;
 		static std::uint32_t lastSubpageKnobIndex = 0;
 		static std::uint32_t lastActionKnobIndex = 0;
 
 		// If knob indices are not separated, all knob groups share vanilla last knob index.
 		if (!config::Get().statsMenu.separateKnobIndices) {
-			return reinterpret_cast<std::uint32_t*>(kVanillaLastKnobIndexAddress);
+			return reinterpret_cast<std::uint32_t*>(engine::kVanillaLastKnobIndexAddress);
 		}
 
 		if (knobGroup == KnobGroup::Subpage) {
@@ -47,17 +47,15 @@ namespace sef::stats_menu_sounds {
 	//
 	// Thread: Main
 	bool WillKnobTurn(void* tile) {
-		constexpr std::uintptr_t kStatsMenuAddress = 0x11DACE0;
-		constexpr std::uintptr_t kMenuRootTileOffset = 0x04;
 		constexpr int kStatusPage = 0;
 
-		void* statsMenu = mem::Global<void*>(kStatsMenuAddress);
+		void* statsMenu = mem::Global<void*>(engine::kStatsMenuAddress);
 
 		if (!tile || !statsMenu || engine::GetTileMenu(tile) != statsMenu) {
 			return false;
 		}
 
-		void* rootTile = mem::Field<void*>(statsMenu, kMenuRootTileOffset);
+		void* rootTile = mem::Field<void*>(statsMenu, engine::kMenuRootTileOffset);
 
 		if (!rootTile || static_cast<int>(engine::GetTileValue(rootTile, engine::kTraitPage)) != kStatusPage) {
 			return false;
@@ -87,10 +85,9 @@ namespace sef::stats_menu_sounds {
 	//
 	// Thread: Main
 	void SyncSubpageKnobIndex(void* statsMenu) {
-		constexpr std::uintptr_t kTilesOffset = 0x90;
 		constexpr std::size_t kSubpageContainerTileId = 5;
 
-		void** tiles = &mem::Field<void*>(statsMenu, kTilesOffset);
+		void** tiles = &mem::Field<void*>(statsMenu, engine::kTilesOffset);
 		void* subpageContainer = tiles[kSubpageContainerTileId];
 
 		if (!subpageContainer) {

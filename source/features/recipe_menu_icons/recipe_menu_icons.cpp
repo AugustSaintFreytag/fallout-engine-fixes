@@ -3,8 +3,10 @@
 #include "nvse/nvse_minimal.h"
 
 #include "config/settings.h"
+#include "engine/addresses.h"
 #include "engine/player.h"
 #include "engine/tiles.h"
+#include "engine/types.h"
 #include "utils/log.h"
 #include "utils/memory.h"
 
@@ -17,6 +19,8 @@
 namespace sef::recipe_menu_icons {
 
 	namespace {
+
+		// Library
 
 		// List script to set icons of recipe menu list.
 		struct ListScript {
@@ -49,13 +53,10 @@ namespace sef::recipe_menu_icons {
 		// Thread: Main
 		const NVSEScriptInterface* g_scriptInterface = nullptr;
 
-		// Interface idle call addresses in main loop, for single and multiple hardware threads.
-		constexpr std::uintptr_t kInterfaceIdleCallAddresses[] = { 0x86EB36, 0x86ECBA };
-
 		// Previous targets of interface idle calls.
 		//
 		// Thread: Main
-		std::uintptr_t g_previousInterfaceIdle[std::size(kInterfaceIdleCallAddresses)] = {};
+		std::uintptr_t g_previousInterfaceIdle[std::size(engine::kInterfaceIdleCallAddresses)] = {};
 
 		// Returns true if icon is empty, without image.
 		//
@@ -142,21 +143,17 @@ namespace sef::recipe_menu_icons {
 		//
 		// Thread: Main
 		void UpdateRecipeMenuIcons() {
-			constexpr std::uintptr_t kRecipeMenuAddress = 0x11D8E90;
-			constexpr std::uintptr_t kRecipeListOffset = 0x34;
-			constexpr std::uintptr_t kIngredientListOffset = 0x40;
-
-			void* recipeMenu = mem::Global<void*>(kRecipeMenuAddress);
+			void* recipeMenu = mem::Global<void*>(engine::kRecipeMenuAddress);
 
 			if (!recipeMenu) {
 				return;
 			}
 
-			if (void* recipeList = mem::Field<void*>(recipeMenu, kRecipeListOffset)) {
+			if (void* recipeList = mem::Field<void*>(recipeMenu, engine::kRecipeListOffset)) {
 				UpdateIconsOfList(recipeList, g_recipeListScript, "Recipe List");
 			}
 
-			if (void* ingredientList = mem::Field<void*>(recipeMenu, kIngredientListOffset)) {
+			if (void* ingredientList = mem::Field<void*>(recipeMenu, engine::kIngredientListOffset)) {
 				UpdateIconsOfList(ingredientList, g_ingredientListScript, "Ingredient List");
 			}
 		}
@@ -166,9 +163,7 @@ namespace sef::recipe_menu_icons {
 		// Thread: Main
 		template <std::size_t callIndex>
 		void __fastcall RunInterfaceIdle(void* main) {
-			using InterfaceIdleFunction = void(__thiscall*)(void*);
-
-			reinterpret_cast<InterfaceIdleFunction>(g_previousInterfaceIdle[callIndex])(main);
+			reinterpret_cast<engine::InterfaceIdleFunction>(g_previousInterfaceIdle[callIndex])(main);
 
 			// Icons are updated between list rebuild in interface idle and frame draw.
 			UpdateRecipeMenuIcons();
@@ -193,8 +188,8 @@ namespace sef::recipe_menu_icons {
 
 		g_scriptInterface = scriptInterface;
 
-		g_previousInterfaceIdle[0] = mem::RedirectCall(kInterfaceIdleCallAddresses[0], reinterpret_cast<void*>(&RunInterfaceIdle<0>));
-		g_previousInterfaceIdle[1] = mem::RedirectCall(kInterfaceIdleCallAddresses[1], reinterpret_cast<void*>(&RunInterfaceIdle<1>));
+		g_previousInterfaceIdle[0] = mem::RedirectCall(engine::kInterfaceIdleCallAddresses[0], reinterpret_cast<void*>(&RunInterfaceIdle<0>));
+		g_previousInterfaceIdle[1] = mem::RedirectCall(engine::kInterfaceIdleCallAddresses[1], reinterpret_cast<void*>(&RunInterfaceIdle<1>));
 
 		if (!g_previousInterfaceIdle[0] || !g_previousInterfaceIdle[1]) {
 			MLOG("Recipe Menu Icons: Failed, could not find call.");

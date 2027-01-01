@@ -1,8 +1,10 @@
 #include "features/radio_control/radio_keys.h"
 
 #include "config/settings.h"
+#include "engine/addresses.h"
 #include "engine/input.h"
 #include "engine/radio.h"
+#include "engine/types.h"
 #include "utils/log.h"
 #include "utils/memory.h"
 
@@ -13,6 +15,8 @@
 namespace sef::radio_control {
 
 	namespace {
+
+		// Library
 
 		// Previous target of player update call.
 		//
@@ -121,20 +125,12 @@ namespace sef::radio_control {
 		//
 		// Thread: Main
 		void HandleRadioKeys() {
-			using CreateSoundFunction = void(__thiscall*)(void* audio, void* sound, const char* soundName, std::uint32_t flags);
-			using PlaySoundFunction = void(__thiscall*)(void* sound, std::uint32_t unused);
-
-			constexpr std::uintptr_t kInterfaceManagerAddress = 0x11D8A80;
-			constexpr std::uintptr_t kCurrentModeOffset = 0x0C;
 			constexpr std::uint32_t kGameMode = 1;
 
-			constexpr std::uintptr_t kAudioAddress = 0x11F6D98;
-			constexpr std::uintptr_t kCreateSoundAddress = 0xAD7550;
-			constexpr std::uintptr_t kPlaySoundAddress = 0xAD8830;
 			constexpr std::uint32_t kSystemSound2DFlags = 0x100 | 0x20 | 0x1;
 			constexpr const char* kStepSoundEditorId = "UIMenuPrevNext";
 
-			void* interfaceManager = mem::Global<void*>(kInterfaceManagerAddress);
+			void* interfaceManager = mem::Global<void*>(engine::kInterfaceManagerAddress);
 
 			if (!interfaceManager) {
 				return;
@@ -160,7 +156,7 @@ namespace sef::radio_control {
 				engine::ConsumeKeyPress(settings.previousRadioStationKey);
 			}
 
-			if (mem::Field<std::uint32_t>(interfaceManager, kCurrentModeOffset) != kGameMode) {
+			if (mem::Field<std::uint32_t>(interfaceManager, engine::kCurrentModeOffset) != kGameMode) {
 				return;
 			}
 
@@ -176,7 +172,7 @@ namespace sef::radio_control {
 				hasChanged = ToggleRadio();
 			}
 
-			void* audio = mem::Global<void*>(kAudioAddress);
+			void* audio = mem::Global<void*>(engine::kAudioAddress);
 
 			if (!hasChanged || !audio) {
 				return;
@@ -184,18 +180,16 @@ namespace sef::radio_control {
 
 			std::uint32_t sound[3] = {};
 
-			reinterpret_cast<CreateSoundFunction>(kCreateSoundAddress)(audio, sound, kStepSoundEditorId, kSystemSound2DFlags);
-			reinterpret_cast<PlaySoundFunction>(kPlaySoundAddress)(sound, 0);
+			reinterpret_cast<engine::CreateSoundFunction>(engine::kCreateSoundAddress)(audio, sound, kStepSoundEditorId, kSystemSound2DFlags);
+			reinterpret_cast<engine::PlaySoundFunction>(engine::kPlaySoundAddress)(sound, 0);
 		}
 
 		// Handles radio hotkeys before running wrapped player update.
 		//
 		// Thread: Main
 		void __fastcall PlayerUpdateHook(void* player, void* /*unusedEdx*/, float timeDelta) {
-			using PlayerUpdateFunction = void(__thiscall*)(void*, float);
-
 			HandleRadioKeys();
-			reinterpret_cast<PlayerUpdateFunction>(g_previousPlayerUpdateCall)(player, timeDelta);
+			reinterpret_cast<engine::PlayerUpdateFunction>(g_previousPlayerUpdateCall)(player, timeDelta);
 		}
 
 	}
@@ -205,8 +199,6 @@ namespace sef::radio_control {
 	//
 	// Thread: Main
 	bool InstallRadioControlFeature() {
-		constexpr std::uintptr_t kPlayerUpdateCallAddress = 0x940C78;
-
 		const config::RadioSettings& settings = config::Get().radio;
 		const bool hasAnyKey = settings.nextRadioStationKey > 0 || settings.previousRadioStationKey > 0 || settings.radioToggleKey > 0;
 
@@ -215,7 +207,7 @@ namespace sef::radio_control {
 			return true;
 		}
 
-		g_previousPlayerUpdateCall = mem::RedirectCall(kPlayerUpdateCallAddress, reinterpret_cast<void*>(&PlayerUpdateHook));
+		g_previousPlayerUpdateCall = mem::RedirectCall(engine::kPlayerUpdateCallAddress, reinterpret_cast<void*>(&PlayerUpdateHook));
 
 		if (!g_previousPlayerUpdateCall) {
 			MLOG("Radio Keys: Could not find player update call.");

@@ -11,6 +11,11 @@
 #include "features/recipe_menu_icons/recipe_menu_icons.h"
 #include "features/stats_menu_sounds/knob_hooks.h"
 #include "features/system_keep_awake/system_keep_awake.h"
+#include "features/teammate_command_response/teammate_command_response.h"
+#include "features/teammate_engagement/teammate_engagement.h"
+#include "features/teammate_control/teammate_attacking.h"
+#include "features/teammate_control/teammate_control.h"
+#include "features/teammate_control/teammate_roaming.h"
 #include "features/video_device_recovery/video_device_recovery.h"
 #include "utils/log.h"
 
@@ -18,8 +23,6 @@
 #include <string>
 
 namespace {
-
-	// Config
 
 	constexpr const char* kPluginName = "SaintsEngineFixes";
 	constexpr std::uint32_t kPluginVersion = 1;
@@ -69,6 +72,14 @@ extern "C" {
 			MLOG("Error: Could not install Companion Animation Reset.");
 		}
 
+		if (!sef::teammate_command_response::InstallTeammateCommandResponseFeature()) {
+			MLOG("Error: Could not install all hooks of Teammate Command Response.");
+		}
+
+		if (!sef::teammate_engagement::InstallTeammateEngagementFeature()) {
+			MLOG("Error: Could not install all hooks of Teammate Engagement.");
+		}
+
 		if (!sef::addiction_message::InstallAddictionMessageFeature()) {
 			MLOG("Error: Could not install Addiction Message.");
 		}
@@ -81,13 +92,20 @@ extern "C" {
 			MLOG("Error: Could not install Cache Size Tracking.");
 		}
 
-		const auto* scriptInterface = static_cast<const NVSEScriptInterface*>(nvse->QueryInterface(kInterface_Script));
+		static const auto* scriptInterface = static_cast<const NVSEScriptInterface*>(nvse->QueryInterface(kInterface_Script));
 
 		if (!sef::recipe_menu_icons::InstallRecipeMenuIconsFeature(scriptInterface)) {
 			MLOG("Error: Could not install Recipe Menu Icons.");
 		}
 
-		// xNVSE silently ignores a second listener, so all fixes share one message listener.
+		const auto* eventInterface = static_cast<const NVSEEventManagerInterface*>(nvse->QueryInterface(kInterface_EventManager));
+
+		if (!sef::teammate_control::InstallTeammateControlFeature(eventInterface)) {
+			MLOG("Error: Could not register event of Teammate Control.");
+		}
+
+		// Make xNVSE ignore second listener to let all features share one listener.
+
 		auto* messaging = static_cast<NVSEMessagingInterface*>(nvse->QueryInterface(kInterface_Messaging));
 		const auto handleMessage = [](NVSEMessagingInterface::Message* message) {
 			// If all plugins are loaded, install Radio Keys on top of call replaced by Stewie Tweaks.
@@ -95,11 +113,21 @@ extern "C" {
 				MLOG("Error: Could not install Radio Keys.");
 			}
 
+			// Script commands and forms are only available once game data is loaded.
+			if (message->type == NVSEMessagingInterface::kMessage_DeferredInit && !sef::teammate_control::PrepareRoamingScripts(scriptInterface)) {
+				MLOG("Error: Could not compile roaming scripts of Teammate Control.");
+			}
+
+			if (message->type == NVSEMessagingInterface::kMessage_DeferredInit && !sef::teammate_control::PrepareAttackingScript(scriptInterface)) {
+				MLOG("Error: Could not compile attacking script of Teammate Control.");
+			}
+
 			sef::system_keep_awake::HandleMainLoopMessage(message);
+			sef::teammate_control::HandleMainLoopMessage(message);
 		};
 
 		if (!messaging || !messaging->RegisterListener(nvse->GetPluginHandle(), "NVSE", handleMessage)) {
-			MLOG("Error: Could not register for NVSE messages. Radio Keys and System Keep Awake stay off.");
+			MLOG("Error: Could not register for NVSE messages. Radio Keys, System Keep Awake, and Teammate Control stay off.");
 		}
 
 		MLOG("Plugin loaded.");

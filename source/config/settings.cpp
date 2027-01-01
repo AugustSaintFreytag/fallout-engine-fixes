@@ -4,6 +4,8 @@
 
 #include <Windows.h>
 
+#include <cstdlib>
+
 namespace sef::config {
 
 	namespace {
@@ -11,9 +13,28 @@ namespace sef::config {
 		// Thread: Main
 		Settings g_settings;
 
+		// Decoding
+
 		bool ReadBool(const char* iniPath, const char* section, const char* key, bool fallbackValue) {
 			return GetPrivateProfileIntA(section, key, static_cast<INT>(fallbackValue), iniPath) != 0;
 		}
+
+		float ReadFloat(const char* iniPath, const char* section, const char* key, float fallbackValue) {
+			char text[32] = {};
+			GetPrivateProfileStringA(section, key, "", text, sizeof(text), iniPath);
+
+			char* textEnd = nullptr;
+			const float value = std::strtof(text, &textEnd);
+
+			// If key is missing, or value is no positive number, keep fallback value.
+			if (textEnd == text || !(value > 0.0f)) {
+				return fallbackValue;
+			}
+
+			return value;
+		}
+
+		// Loading
 
 		void LoadStatsMenu(const char* iniPath, StatsMenuSettings& statsMenu) {
 			const char* section = "Stats Menu";
@@ -45,6 +66,14 @@ namespace sef::config {
 		void LoadCompanions(const char* iniPath, CompanionSettings& companions) {
 			const char* section = "Companions";
 			companions.skipUnchangedEquipmentReset = ReadBool(iniPath, section, "bSkipUnchangedEquipmentReset", companions.skipUnchangedEquipmentReset);
+			companions.manageTeammateEngagement = ReadBool(iniPath, section, "bManageTeammateEngagement", companions.manageTeammateEngagement);
+			companions.enableTeammateControl = ReadBool(iniPath, section, "bEnableTeammateControl", companions.enableTeammateControl);
+			companions.teammateCommandDistance = ReadFloat(iniPath, section, "fTeammateCommandDistance", companions.teammateCommandDistance);
+			companions.teammateAttackDistance = ReadFloat(iniPath, section, "fTeammateAttackDistance", companions.teammateAttackDistance);
+			companions.teammateSelectionDuration = ReadFloat(iniPath, section, "fTeammateSelectionDuration", companions.teammateSelectionDuration);
+			companions.teammateModifierKey = GetPrivateProfileIntA(section, "iTeammateModifierKey", companions.teammateModifierKey, iniPath);
+			companions.teammateCommandResponseCooldown = ReadFloat(iniPath, section, "fTeammateCommandResponseCooldown", companions.teammateCommandResponseCooldown);
+			companions.teammateCommandResponsesShareCooldown = ReadBool(iniPath, section, "bTeammateCommandResponsesShareCooldown", companions.teammateCommandResponsesShareCooldown);
 		}
 
 		void LoadRecipeMenu(const char* iniPath, RecipeMenuSettings& recipeMenu) {

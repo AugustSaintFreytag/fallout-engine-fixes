@@ -14,12 +14,16 @@ add_library(SaintsEngineFixes SHARED
 	source/config/settings.cpp
 	source/config/stewie_hotkeys.cpp
 
+	source/engine/crosshair.cpp
 	source/engine/equipment.cpp
 	source/engine/files.cpp
+	source/engine/forms.cpp
 	source/engine/input.cpp
+	source/engine/navmesh.cpp
 	source/engine/player.cpp
 	source/engine/radio.cpp
 	source/engine/sounds.cpp
+	source/engine/teammates.cpp
 	source/engine/tiles.cpp
 
 	source/features/addiction_message/addiction_message.cpp
@@ -39,6 +43,19 @@ add_library(SaintsEngineFixes SHARED
 	source/features/stats_menu_sounds/knob_indices.cpp
 
 	source/features/system_keep_awake/system_keep_awake.cpp
+
+	source/features/teammate_command_response/teammate_command_response.cpp
+
+	source/features/teammate_engagement/teammate_engagement.cpp
+
+	source/features/teammate_control/teammate_attacking.cpp
+	source/features/teammate_control/teammate_command_events.cpp
+	source/features/teammate_control/teammate_commands.cpp
+	source/features/teammate_control/teammate_control.cpp
+	source/features/teammate_control/teammate_prompt.cpp
+	source/features/teammate_control/teammate_roaming.cpp
+	source/features/teammate_control/teammate_selection.cpp
+	source/features/teammate_control/teammate_waiting.cpp
 
 	source/features/video_device_recovery/video_device_recovery.cpp
 

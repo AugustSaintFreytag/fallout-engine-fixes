@@ -46,8 +46,6 @@ struct NVSEInterface {
 	
 	const char* (*GetRuntimeDirectory)();
 	std::uint32_t isNogore;
-	
-	// NVSE has more members on the interface.
 };
 
 struct NVSEMessagingInterface {
@@ -98,8 +96,23 @@ struct NVSEScriptInterface {
 
 	bool (*CallFunctionAlt)(void* functionScript, void* callingReference, std::uint8_t numArgs, ...);
 	void* (*CompileScript)(const char* scriptText);
+};
 
-	// NVSE has more members on the interface.
+struct NVSEEventManagerInterface {
+	enum ParamType : std::uint8_t {
+		eParamType_Float = 0,
+		eParamType_Int,
+		eParamType_String,
+		eParamType_Array,
+		eParamType_AnyForm,
+	};
+
+	enum EventFlags : std::uint32_t {
+		kFlags_None = 0,
+	};
+
+	bool (*RegisterEvent)(const char* name, std::uint8_t numParams, std::uint8_t* paramTypes, EventFlags flags);
+	bool (*DispatchEvent)(const char* eventName, void* thisObj, ...);
 };
 
 struct PluginInfo {

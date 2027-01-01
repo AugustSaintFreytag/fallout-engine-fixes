@@ -11,6 +11,9 @@ namespace sef::engine {
 	// Trait id of list index.
 	constexpr std::uint32_t kTraitListIndex = 0xFAC;
 
+	// Trait id of string.
+	constexpr std::uint32_t kTraitString = 0xFC4;
+
 	// Trait id of image filename.
 	constexpr std::uint32_t kTraitFilename = 0xFCC;
 

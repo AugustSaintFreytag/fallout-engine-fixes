@@ -1,5 +1,7 @@
 #include "engine/sounds.h"
 
+#include "engine/addresses.h"
+#include "engine/types.h"
 #include "utils/memory.h"
 
 #include <cstdint>
@@ -12,17 +14,13 @@ namespace sef::engine {
 	//
 	// Thread: Main
 	const char* GetSoundFilePath(const char* editorId) {
-		using LookupFunction = void*(__cdecl*)(const char*);
-		constexpr std::uintptr_t kLookupByEditorIdAddress = 0x483A00;
 		constexpr std::uint8_t kSoundFormType = 0x0D;
-		constexpr std::uintptr_t kFormTypeOffset = 0x04;
-		constexpr std::uintptr_t kSoundFilePathOffset = 0x34;
 
 		if (!editorId || !*editorId) {
 			return nullptr;
 		}
 
-		void* form = reinterpret_cast<LookupFunction>(kLookupByEditorIdAddress)(editorId);
+		void* form = reinterpret_cast<FindFormFunction>(kLookupByEditorIdAddress)(editorId);
 
 		if (!form || mem::Field<std::uint8_t>(form, kFormTypeOffset) != kSoundFormType) {
 			return nullptr;
@@ -143,6 +141,21 @@ namespace sef::engine {
 		// Once queued, preload sound is owned and deleted by the game.
 		void* audioManager = reinterpret_cast<GetAudioManagerFunction>(kGetAudioManagerAddress)();
 		reinterpret_cast<PrecacheFunction>(kPrecacheAddress)(audioManager, preloadSound);
+	}
+	
+	// Plays interface sound by editor id.
+	// Plays interface sound by editor id at the given volume. Volume 1 is full volume.
+	//
+	// Thread: Main
+	void PlayInterfaceSound(const char* editorId, float volume) {
+		constexpr std::uint32_t kSystemSound2DFlags = 0x100 | 0x20 | 0x1;
+		constexpr std::uint32_t kNoSoundId = 0xFFFFFFFF;
+
+		std::uint32_t sound[3] = { kNoSoundId, 0, 0 };
+
+		reinterpret_cast<CreateSoundFunction>(kCreateSoundAddress)(reinterpret_cast<void*>(kAudioAddress), sound, editorId, kSystemSound2DFlags);
+		reinterpret_cast<SetSoundVolumeFunction>(kSetSoundVolumeAddress)(sound, volume);
+		reinterpret_cast<PlaySoundFunction>(kPlaySoundAddress)(sound, 0);
 	}
 
 }

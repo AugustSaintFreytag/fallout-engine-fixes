@@ -66,6 +66,7 @@ namespace sef::config {
 		void LoadCompanions(const char* iniPath, CompanionSettings& companions) {
 			const char* section = "Companions";
 			companions.skipUnchangedEquipmentReset = ReadBool(iniPath, section, "bSkipUnchangedEquipmentReset", companions.skipUnchangedEquipmentReset);
+			companions.manageTeammateEngagement = ReadBool(iniPath, section, "bManageTeammateEngagement", companions.manageTeammateEngagement);
 			companions.enableTeammateControl = ReadBool(iniPath, section, "bEnableTeammateControl", companions.enableTeammateControl);
 			companions.teammateCommandDistance = ReadFloat(iniPath, section, "fTeammateCommandDistance", companions.teammateCommandDistance);
 			companions.teammateSelectionDuration = ReadFloat(iniPath, section, "fTeammateSelectionDuration", companions.teammateSelectionDuration);

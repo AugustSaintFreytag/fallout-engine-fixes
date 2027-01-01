@@ -58,6 +58,11 @@ namespace sef::engine {
 	constexpr std::uintptr_t kPackageLocationOffset = 0x2C;
 	constexpr std::uintptr_t kGuardStateOffset = 0x4;
 
+	// Combat
+
+	constexpr std::uintptr_t kCombatStateControllerOffset = 0x1C4;
+	constexpr std::uintptr_t kCombatControllerActorOffset = 0xBC;
+
 	// Sounds
 
 	constexpr std::uintptr_t kAudioAddress = 0x11F6D98;
@@ -180,6 +185,10 @@ namespace sef::engine {
 	constexpr std::uintptr_t kResetForWorldspaceCallAddress = 0x675BE5;
 	constexpr std::uintptr_t kResetForCellCallAddress = 0x675DA2;
 	constexpr std::uintptr_t kGetPackageRadiusCallAddress = 0x8ED4CE;
+	constexpr std::uintptr_t kGetAggressiveVariableCallAddress = 0x8B0750;
+	constexpr std::uintptr_t kLoadCombatTargetAddress = 0x8B0762;
+	constexpr std::uintptr_t kIsTargetInCombatCallAddress = 0x8B0765;
+	constexpr std::uintptr_t kCheckShouldFleeCallAddresses[] = { 0x97E745, 0x999082, 0x9AAC17 };
 
 	// Thread Idle
 

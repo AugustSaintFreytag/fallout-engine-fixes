@@ -71,6 +71,27 @@ namespace sef::engine {
 		return hasFollowerAggressionSwitch;
 	}
 
+	// Returns true if engagement of the given teammate can be switched between passive and aggressive.
+	//
+	// Thread: Main
+	bool HasTeammateEngagement(void* teammate) {
+		// Engine returns -1 if the variable doesn't exist, e.g. for some modded teammates.
+		return reinterpret_cast<GetScriptVariableFunction>(kGetScriptVariableAddress)(teammate, "FollowerSwitchAggressive") >= 0.0;
+	}
+
+	// Sets the given teammate to passive or aggressive.
+	//
+	// Thread: Main
+	void SetTeammatePassive(void* teammate, bool isPassive) {
+		double aggressiveValue = 1.0;
+
+		if (isPassive) {
+			aggressiveValue = 0.0;
+		}
+
+		reinterpret_cast<SetScriptVariableFunction>(kSetScriptVariableAddress)(teammate, "FollowerSwitchAggressive", aggressiveValue);
+	}
+
 	// Sets the wait position of the given teammate. 
 	// Returns false if wait package of teammate is not running.
 	//

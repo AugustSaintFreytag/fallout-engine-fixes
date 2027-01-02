@@ -198,6 +198,7 @@ namespace sef::engine {
 	constexpr std::uintptr_t kResetForWorldspaceCallAddress = 0x675BE5;
 	constexpr std::uintptr_t kResetForCellCallAddress = 0x675DA2;
 	constexpr std::uintptr_t kGetPackageRadiusCallAddress = 0x8ED4CE;
+	constexpr std::uintptr_t kGetGuardRadiusCallAddress = 0x902480;
 	constexpr std::uintptr_t kGetShouldAttackActorCallAddress = 0x986E2D;
 	constexpr std::uintptr_t kGetAggressiveVariableCallAddress = 0x8B0750;
 	constexpr std::uintptr_t kLoadCombatTargetAddress = 0x8B0762;

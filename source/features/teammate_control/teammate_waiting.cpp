@@ -6,6 +6,7 @@
 #include "engine/vector.h"
 #include "utils/memory.h"
 
+#include <algorithm>
 #include <cstdint>
 
 namespace sef::teammate_control {
@@ -13,6 +14,9 @@ namespace sef::teammate_control {
 	namespace {
 
 		// Library
+
+		// Radius around wait position for waiting teammates to walk in, in game units.
+		constexpr int kWaitingWalkRadius = 350;
 
 		// Previous target of package path call.
 		//
@@ -28,6 +32,11 @@ namespace sef::teammate_control {
 		//
 		// Thread: Main, AI
 		std::uintptr_t g_previousResetForCell = 0;
+
+		// Previous target of guard radius call.
+		//
+		// Thread: Main, AI
+		std::uintptr_t g_previousGetGuardRadius = 0;
 
 		// Returns true if actor should keep their start location.
 		//
@@ -84,6 +93,20 @@ namespace sef::teammate_control {
 			reinterpret_cast<engine::ResetStartLocationFunction>(g_previousResetForCell)(actor);
 		}
 
+		// Returns the guard radius of the given package in game units.
+		//
+		// Thread: Main, AI
+		int __fastcall GetGuardRadiusHook(void* package, void* /*unusedEdx*/, void* actor) {
+			const int guardRadius = reinterpret_cast<engine::GetPackageRadiusFunction>(g_previousGetGuardRadius)(package, actor);
+
+			if (!engine::IsTeammate(actor) || !engine::IsTeammateWaiting(actor)) {
+				return guardRadius;
+			}
+
+			// If teammate waits, use larger radius to let teammate walk short distances.
+			return std::max(guardRadius, kWaitingWalkRadius);
+		}
+
 	}
 
 	// Installs hooks for teammate go and wait control.
@@ -93,8 +116,9 @@ namespace sef::teammate_control {
 		g_previousStartPackagePath = mem::RedirectCall(engine::kStartPackagePathCallAddress, reinterpret_cast<void*>(StartPackagePathHook));
 		g_previousResetForWorldspace = mem::RedirectCall(engine::kResetForWorldspaceCallAddress, reinterpret_cast<void*>(ResetStartLocationForWorldspaceHook));
 		g_previousResetForCell = mem::RedirectCall(engine::kResetForCellCallAddress, reinterpret_cast<void*>(ResetStartLocationForCellHook));
+		g_previousGetGuardRadius = mem::RedirectCall(engine::kGetGuardRadiusCallAddress, reinterpret_cast<void*>(GetGuardRadiusHook));
 
-		return g_previousStartPackagePath && g_previousResetForWorldspace && g_previousResetForCell;
+		return g_previousStartPackagePath && g_previousResetForWorldspace && g_previousResetForCell && g_previousGetGuardRadius;
 	}
 
 }

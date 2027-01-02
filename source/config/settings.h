@@ -92,8 +92,11 @@ namespace sef::config {
 	// Addiction
 
 	struct AddictionSettings {
-		// Skip addiction message and sound if player already has same withdrawal. 0 = vanilla
+		// Skip addiction message and effects if player already has a matching withdrawal effect. 0 = vanilla
 		bool skipRepeatAddictionMessage = true;
+
+		// Show withdrawal message when suppressed withdrawal effect is reinstated, even if it was suppressed by a different item. 0 = vanilla
+		bool showReturningWithdrawalEffectMessage = true;
 	};
 
 	// Pool Sound Selection

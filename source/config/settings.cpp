@@ -84,6 +84,7 @@ namespace sef::config {
 		void LoadAddiction(const char* iniPath, AddictionSettings& addiction) {
 			const char* section = "Addiction";
 			addiction.skipRepeatAddictionMessage = ReadBool(iniPath, section, "bSkipRepeatAddictionMessage", addiction.skipRepeatAddictionMessage);
+			addiction.showReturningWithdrawalEffectMessage = ReadBool(iniPath, section, "bShowReturningWithdrawalEffectMessage", addiction.showReturningWithdrawalEffectMessage);
 		}
 
 		void LoadAudioCache(const char* iniPath, AudioCacheSettings& audioCache) {

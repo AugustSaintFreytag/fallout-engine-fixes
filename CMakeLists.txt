@@ -18,6 +18,7 @@ add_library(SaintsEngineFixes SHARED
 	source/engine/equipment.cpp
 	source/engine/files.cpp
 	source/engine/forms.cpp
+	source/engine/game_settings.cpp
 	source/engine/input.cpp
 	source/engine/navmesh.cpp
 	source/engine/player.cpp

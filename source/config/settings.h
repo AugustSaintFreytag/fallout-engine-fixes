@@ -117,8 +117,13 @@ namespace sef::config {
 
 	struct AudioCacheSettings {
 		// Keep size count of audio cache correct when sounds are removed from audio cache. 0 = vanilla
-		// Prevents audio cache from emptying itself on every new sound.
 		bool fixCacheSizeTracking = true;
+
+		// Remove cached sounds without an associated buffer to free up slots and cache space. 0 = vanilla
+		bool removeCachedSoundsWithoutBuffer = true;
+
+		// Maximum number of cached sounds, oldest sounds are removed first. 0 = no limit
+		int maxNumberOfCachedSounds = 768;
 	};
 
 	// Settings

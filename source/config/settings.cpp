@@ -90,6 +90,8 @@ namespace sef::config {
 		void LoadAudioCache(const char* iniPath, AudioCacheSettings& audioCache) {
 			const char* section = "Audio Cache";
 			audioCache.fixCacheSizeTracking = ReadBool(iniPath, section, "bFixCacheSizeTracking", audioCache.fixCacheSizeTracking);
+			audioCache.removeCachedSoundsWithoutBuffer = ReadBool(iniPath, section, "bRemoveCachedSoundsWithoutBuffer", audioCache.removeCachedSoundsWithoutBuffer);
+			audioCache.maxNumberOfCachedSounds = GetPrivateProfileIntA(section, "iMaxNumberOfCachedSounds", audioCache.maxNumberOfCachedSounds, iniPath);
 		}
 
 		void LoadPoolSoundSelection(const char* iniPath, PoolSoundSelectionSettings& poolSoundSelection) {

@@ -1,6 +1,7 @@
 #include "features/cache_size_tracking/cache_size_tracking.h"
 
 #include "config/settings.h"
+#include "engine/sounds.h"
 #include "utils/log.h"
 #include "utils/memory.h"
 
@@ -8,27 +9,6 @@
 #include <cstdint>
 
 namespace sef::cache_size_tracking {
-
-	namespace {
-
-		// Subtracts size of evicted sound from cache size, if sound size was counted.
-		//
-		// Thread: Audio
-		void __fastcall SubtractCountedSoundSize(void* audioManager, void* sound) {
-			constexpr std::uintptr_t kSoundFlagsOffset = 0x8;
-			constexpr std::uintptr_t kSoundSizeOffset = 0x14C;
-			constexpr std::uintptr_t kCacheSizeOffset = 0xA0;
-			constexpr std::uint32_t kUncountedSoundFlag = 0x20000000;
-
-			// If sound has uncounted sound flag, do not remove its size from tally.
-			if (mem::Field<std::uint32_t>(sound, kSoundFlagsOffset) & kUncountedSoundFlag) {
-				return;
-			}
-
-			mem::Field<std::uint32_t>(audioManager, kCacheSizeOffset) -= mem::Field<std::uint32_t>(sound, kSoundSizeOffset);
-		}
-
-	}
 
 	// Installs hook for cache size tracking.
 	//
@@ -53,7 +33,7 @@ namespace sef::cache_size_tracking {
 			return true;
 		}
 
-		if (!mem::ReplaceWithCallAfterBytes(kSubtractSizeAddress, kSubtractSizeBytes, kNumberOfSubtractSizeBytes, kArgumentBytes, sizeof(kArgumentBytes), reinterpret_cast<void*>(&SubtractCountedSoundSize))) {
+		if (!mem::ReplaceWithCallAfterBytes(kSubtractSizeAddress, kSubtractSizeBytes, kNumberOfSubtractSizeBytes, kArgumentBytes, sizeof(kArgumentBytes), reinterpret_cast<void*>(&engine::SubtractCountedSoundSize))) {
 			MLOG("Cache Size Tracking: Failed, could not find subtraction.");
 			return false;
 		}

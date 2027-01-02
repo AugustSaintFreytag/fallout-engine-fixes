@@ -82,6 +82,51 @@ namespace sef::engine {
 		return reinterpret_cast<IsInCacheFunction>(kIsInCacheAddress)(audioManager, soundHash, 0);
 	}
 
+	// Returns true if sound has a sound buffer to play from.
+	//
+	// Thread: Audio
+	bool HasSoundBuffer(void* sound) {
+		constexpr std::uintptr_t kSoundBufferOffset = 0x19C;
+		return mem::Field<void*>(sound, kSoundBufferOffset) != nullptr;
+	}
+
+	// Subtracts size of evicted sound from cache size, if sound size was counted.
+	//
+	// Thread: Audio
+	void __fastcall SubtractCountedSoundSize(void* audioManager, void* sound) {
+		constexpr std::uintptr_t kSoundFlagsOffset = 0x8;
+		constexpr std::uintptr_t kSoundSizeOffset = 0x14C;
+		constexpr std::uintptr_t kCacheSizeOffset = 0xA0;
+		constexpr std::uint32_t kUncountedSoundFlag = 0x20000000;
+
+		// If sound has uncounted sound flag, do not remove its size from tally.
+		if (mem::Field<std::uint32_t>(sound, kSoundFlagsOffset) & kUncountedSoundFlag) {
+			return;
+		}
+
+		mem::Field<std::uint32_t>(audioManager, kCacheSizeOffset) -= mem::Field<std::uint32_t>(sound, kSoundSizeOffset);
+	}
+
+	// Removes sound of given cache node from audio cache and deletes sound.
+	//
+	// Thread: Audio
+	void RemoveSoundFromCache(void* audioManager, void* cacheNode) {
+		using RemoveNodeFunction = void*(__thiscall*)(void* cachedSoundList, void** cacheNode);
+		using DeleteSoundFunction = void*(__thiscall*)(void* sound, std::uint32_t shouldFree);
+
+		constexpr std::uintptr_t kRemoveNodeAddress = 0xAE8090;
+		constexpr std::uintptr_t kCachedSoundListOffset = 0x94;
+		constexpr std::uintptr_t kNodeSoundOffset = 0x8;
+		constexpr std::uintptr_t kDeleteSoundOffset = 0x0;
+
+		void* cachedSoundList = &mem::Field<void*>(audioManager, kCachedSoundListOffset);
+		void* sound = mem::Field<void*>(cacheNode, kNodeSoundOffset);
+
+		SubtractCountedSoundSize(audioManager, sound);
+		reinterpret_cast<RemoveNodeFunction>(kRemoveNodeAddress)(cachedSoundList, &cacheNode);
+		mem::VirtualFunction<DeleteSoundFunction>(sound, kDeleteSoundOffset)(sound, 1);
+	}
+
 	// Returns sound path in the form the game stores sound paths.
 	//
 	// Thread: Any

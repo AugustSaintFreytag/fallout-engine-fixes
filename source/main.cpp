@@ -5,6 +5,7 @@
 #include "config/settings.h"
 #include "features/addiction_message/addiction_message.h"
 #include "features/cache_size_tracking/cache_size_tracking.h"
+#include "features/cached_sound_buffers/cached_sound_buffers.h"
 #include "features/companion_animation_reset/companion_animation_reset.h"
 #include "features/pool_sound_selection/pool_sound_selection.h"
 #include "features/radio_control/radio_keys.h"
@@ -90,6 +91,11 @@ extern "C" {
 
 		if (!sef::cache_size_tracking::InstallCacheSizeTrackingFeature()) {
 			MLOG("Error: Could not install Cache Size Tracking.");
+		}
+
+		// Cached Sound Buffers wraps hooks of Pool Sound Selection, so a sound is checked after all changes to audio cache.
+		if (!sef::cached_sound_buffers::InstallCachedSoundBuffersFeature()) {
+			MLOG("Error: Could not install Cached Sound Buffers.");
 		}
 
 		static const auto* scriptInterface = static_cast<const NVSEScriptInterface*>(nvse->QueryInterface(kInterface_Script));

@@ -31,6 +31,8 @@ add_library(SaintsEngineFixes SHARED
 
 	source/features/cache_size_tracking/cache_size_tracking.cpp
 
+	source/features/cached_sound_buffers/cached_sound_buffers.cpp
+
 	source/features/companion_animation_reset/companion_animation_reset.cpp
 
 	source/features/pool_sound_selection/file_selection.cpp

@@ -15,6 +15,12 @@ namespace sef::engine {
 
 	bool IsSoundInCache(std::uint32_t soundHash);
 
+	bool HasSoundBuffer(void* sound);
+
+	void __fastcall SubtractCountedSoundSize(void* audioManager, void* sound);
+
+	void RemoveSoundFromCache(void* audioManager, void* cacheNode);
+
 	std::string NormalizeSoundPath(const char* path);
 
 	void SetSoundFilePath(void* sound, const char* filePath);
